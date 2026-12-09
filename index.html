@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Oberty Wedding Photography — timeless wedding photography, portraits and ceremony moments in Tanzania.">
+<title>Oberty | Wedding Photography</title>
+<style>
+:root{--ink:#171717;--muted:#777;--cream:#f7f4ef;--gold:#b99a68;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--cream)}
+a{color:inherit;text-decoration:none}.topbar{display:flex;justify-content:space-between;align-items:center;padding:22px 6%;background:#111;color:#fff;position:relative;z-index:2}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:2px}.brand span{color:var(--gold)}
+nav{display:flex;gap:26px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}nav a:hover{color:var(--gold)}
+.hero{min-height:78vh;background:linear-gradient(90deg,rgba(0,0,0,.68),rgba(0,0,0,.12)),url('images/wedding-moment-01.webp') center 38%/cover;display:flex;align-items:center;padding:8% 10%;color:#fff}
+.hero-copy{max-width:620px}.eyebrow{color:#dfc59a;letter-spacing:4px;text-transform:uppercase;font-size:11px}.hero h1{font:clamp(42px,7vw,82px)/1.02 Georgia,serif;font-weight:400;margin:20px 0}.hero p{max-width:450px;line-height:1.8;color:#eee}.btn{display:inline-block;margin-top:20px;padding:15px 24px;background:var(--gold);color:#111;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.intro{text-align:center;padding:85px 8% 55px}.intro h2,.section-head h2{font:42px Georgia,serif;font-weight:400;margin:12px 0}.intro p{max-width:650px;margin:0 auto;color:var(--muted);line-height:1.8}
+.gallery-section{padding:55px 6%}.section-head{text-align:center;margin-bottom:30px}.section-head p{color:var(--muted);font-size:13px;letter-spacing:1px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.photo{border:0;padding:0;background:#ddd;cursor:pointer;overflow:hidden;min-height:250px}.photo img{width:100%;height:100%;min-height:250px;max-height:480px;object-fit:cover;display:block;transition:transform .5s}.photo:hover img{transform:scale(1.04)}.grid .photo:nth-child(3n+2){transform:translateY(22px)}
+.band{margin-top:50px;background:#171717;color:#fff;text-align:center;padding:75px 8%}.band h2{font:42px Georgia,serif;font-weight:400;margin:12px}.band p{color:#ccc;line-height:1.8}.contact{padding:80px 8%;text-align:center}.contact h2{font:44px Georgia,serif;font-weight:400}.contact-details{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin:30px 0;color:#555}.contact .btn{margin:8px}
+footer{background:#111;color:#aaa;text-align:center;padding:25px;font-size:12px;letter-spacing:1px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:10;padding:25px}.lightbox.open{display:flex}.lightbox img{max-width:92vw;max-height:88vh;object-fit:contain}.close{position:absolute;top:18px;right:25px;color:white;font-size:34px;background:none;border:0;cursor:pointer}
+@media(max-width:760px){.topbar{align-items:flex-start;gap:18px;flex-direction:column}nav{gap:15px;flex-wrap:wrap;font-size:10px}.hero{min-height:70vh}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.photo,.photo img{min-height:190px}.grid .photo:nth-child(3n+2){transform:none}.intro h2,.section-head h2,.band h2{font-size:34px}.contact-details{gap:15px;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#">GWAN <span>GRAPHER PRO</span></a>
+  <nav><a href="#home">Home</a><a href="#weddings">Weddings</a><a href="#portraits">Portraits</a><a href="#ceremony">Ceremony</a><a href="#contact">Contact</a></nav>
+</header>
+<main>
+<section class="hero" id="home"><div class="hero-copy">
+  <div class="eyebrow">Wedding • Portrait • Storytelling</div>
+  <h1>Love, beautifully<br>remembered.</h1>
+  <p>Timeless wedding photography that captures the emotion, elegance and unforgettable details of your special day.</p>
+  <a class="btn" href="#weddings">Explore the gallery</a>
+</div></section>
+<section class="intro"><div class="eyebrow">Every frame tells a story</div><h2>Your moments. Your story.</h2><p>From the quiet details to the biggest celebrations, we preserve the real moments and beautiful memories that make every wedding unique.</p></section>
+
+<section class="gallery-section" id="weddings">
+ <div class="section-head"><div class="eyebrow">The collection</div><h2>Wedding Moments</h2><p>REAL EMOTION · TIMELESS MEMORIES</p></div>
+ <div class="grid">
+  <button class="photo" data-full="images/wedding-moment-01.webp"><img src="images/wedding-moment-01.webp" alt="Bride and groom sharing a romantic wedding moment"></button>
+  <button class="photo" data-full="images/wedding-moment-02.webp"><img src="images/wedding-moment-02.webp" alt="Bride embracing the groom"></button>
+  <button class="photo" data-full="images/wedding-moment-03.webp"><img src="images/wedding-moment-03.webp" alt="Wedding couple portrait at night"></button>
+  <button class="photo" data-full="images/wedding-moment-04.webp"><img src="images/wedding-moment-04.webp" alt="Bride and groom together"></button>
+  <button class="photo" data-full="images/wedding-moment-05.webp"><img src="images/wedding-moment-05.webp" alt="Bride and groom holding hands"></button>
+ </div>
+</section>
+
+<section class="gallery-section" id="portraits">
+ <div class="section-head"><div class="eyebrow">The bride</div><h2>Bridal Portraits</h2><p>BEAUTY IN EVERY DETAIL</p></div>
+ <div class="grid">
+  <button class="photo" data-full="images/bride-portrait-01.webp"><img src="images/bride-portrait-01.webp" alt="Elegant bridal portrait"></button>
+  <button class="photo" data-full="images/bride-portrait-02.webp"><img src="images/bride-portrait-02.webp" alt="Bride in a wedding gown"></button>
+ </div>
+</section>
+
+<section class="gallery-section" id="ceremony">
+ <div class="section-head"><div class="eyebrow">The celebration</div><h2>Wedding Ceremony</h2><p>THE PROMISE · THE BEGINNING</p></div>
+ <div class="grid">
+  <button class="photo" data-full="images/ceremony-01.jpg"><img src="images/ceremony-01.jpg" alt="Wedding ceremony signing"></button>
+  <button class="photo" data-full="images/couple-portrait-01.webp"><img src="images/couple-portrait-01.webp" alt="Newlyweds embracing"></button>
+  <button class="photo" data-full="images/couple-portrait-02.webp"><img src="images/couple-portrait-02.webp" alt="Bride and groom wedding portrait"></button>
+ </div>
+</section>
+
+<section class="band"><div class="eyebrow">Your day deserves to be remembered</div><h2>Let's tell your love story.</h2><p>Beautiful photographs. Honest moments. Memories that last a lifetime.</p><a class="btn" href="#contact">Book your date</a></section>
+<section class="contact" id="contact"><div class="eyebrow">Get in touch</div><h2>Let's create something timeless.</h2><p>For bookings, packages and enquiries, get in touch.</p>
+ <div class="contact-details"><span>Phone: <strong>0676 664 589</strong></span><span>Email: <strong>oberty677@gmail.com</strong></span></div>
+ <a class="btn" href="https://wa.me/255676664589" target="_blank" rel="noopener">WhatsApp us</a>
+ <a class="btn" href="mailto:oberty677@gmail.com">Send an email</a>
+</section>
+</main>
+<footer>© <span id="year"></span> GWAN GRAPHER PRO · ALL RIGHTS RESERVED</footer>
+<div class="lightbox" id="lightbox" aria-label="Expanded photograph"><button class="close" aria-label="Close">&times;</button><img src="" alt="Expanded wedding photograph"></div>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const box=document.getElementById('lightbox'),big=box.querySelector('img');
+document.querySelectorAll('.photo').forEach(b=>b.addEventListener('click',()=>{big.src=b.dataset.full;box.classList.add('open')}));
+function closeBox(){box.classList.remove('open');big.src=''}
+box.querySelector('.close').addEventListener('click',closeBox);
+box.addEventListener('click',e=>{if(e.target===box)closeBox()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBox()});
+</script>
+</body></html>
