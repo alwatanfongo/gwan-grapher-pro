@@ -18,7 +18,9 @@ What changed in the repository
 2. Change this website application only
 - Open the existing GWAN GRAPHER PRO application.
 - Build pack: Dockerfile. Dockerfile location: /Dockerfile.
-- Port: 3000.
+- Ports Exposes: 3000. That is the port inside the container. Coolify's proxy reaches it on the Docker network.
+- Ports Mappings: leave this empty. Do not enter 3000:3000 or any other host:container pair. A host mapping makes Docker bind 0.0.0.0:3000 on the VPS, which fails when that port is already taken and also blocks rolling updates.
+- Do not change the Coolify proxy, and do not change its ports.
 - Remove SUPABASE_URL and SUPABASE_ANON_KEY if they were added earlier.
 
 3. Environment variables

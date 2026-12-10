@@ -26,7 +26,8 @@ any other server projects or Coolify resources.
 
 COOLIFY DEPLOYMENT
 The site is served by the Node.js server in this repository, not by the old static
-Nginx pack. In the existing Coolify application, use the Dockerfile and port 3000.
+Nginx pack. Use the Dockerfile. Set Ports Exposes to 3000 and leave Ports Mappings
+empty, so Traefik reaches the container without binding port 3000 on the host.
 PostgreSQL is a separate Coolify database. Uploads live on a volume at /data/uploads.
 Follow deploy/COOLIFY.txt. Do not switch other applications, and do not use Supabase.
 The original photographs and films in images/ and videos/ are still served.
