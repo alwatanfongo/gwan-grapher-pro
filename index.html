@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-whatsapp="255676664589">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,23 +61,38 @@ nav a:hover,nav a.active{color:var(--gold)}
 .social-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--gold);padding:12px 16px;color:var(--gold);font-size:11px;letter-spacing:1px;text-transform:uppercase}
 .mascot-section{padding:75px 6%;background:#fff}
 .mascot-grid{display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;gap:35px;align-items:center;max-width:1100px;margin:auto}
-.mascot-grid img{width:100%;height:auto;display:block;border-radius:12px}
+.mascot-grid img{width:100%;height:auto;display:block;border-radius:12px;object-fit:contain;background:#f7f4ef}
+.studio .mascot-grid img{background:#0c1224}
 .mascot-copy h2{font:clamp(28px,4vw,36px) Georgia,serif;font-weight:400;margin:0 0 8px}
 .mascot-copy p{color:#666;line-height:1.8}
 .service-tags{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}
 .service-tags span{background:#f4eddf;padding:9px 12px;border-radius:30px;font-size:12px}
 .poster{max-width:900px;margin:45px auto 0}
-.poster img{width:100%;height:auto;display:block}
+.poster img{width:100%;height:auto;display:block;object-fit:contain}
 .video-section{padding:70px 6%;background:#f1eee8}
 .video-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:auto}
 .video-card{background:#fff;padding:25px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center}
 .video-card p{color:#777;font-size:13px;line-height:1.6}
-.video-card video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#111;border-radius:8px;margin-bottom:14px}
+.video-card video{width:100%;height:auto;object-fit:contain;background:#111;border-radius:8px;margin-bottom:14px}
 .social-section{padding:45px 8%;background:#171717;color:white;text-align:center}
 .social-section h2{font:36px Georgia,serif;font-weight:400}
 .social-section p{color:#ccc}
 .social-section .social-links{margin-top:20px}
 .social-section .social-links a{border-color:#c9a66b;color:#f0d5a2}
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:28px auto 0;text-align:left}
+.profile-card{background:#111;border:1px solid rgba(185,154,104,.45);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.profile-top{display:flex;gap:12px;align-items:center}
+.profile-photo{width:84px;height:84px;object-fit:contain;background:#1c1c1c;flex:0 0 auto}
+.profile-top h3{font:22px Georgia,serif;font-weight:400;margin:0;color:#fff}
+.profile-meta{display:flex;gap:8px;align-items:center;color:#dfc59a;font-size:12px;letter-spacing:.4px}
+.profile-meta svg{display:block}
+.username{color:#f0d5a2}
+.profile-copy{color:#ccc;line-height:1.6;margin:0;font-size:14px}
+.profile-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+.profile-previews img{width:100%;height:110px;object-fit:contain;background:#1c1c1c}
+.profile-card .btn{align-self:flex-start}
+.empty-note{text-align:center;color:var(--muted);margin:0}
+footer a{color:#dfc59a}
 .hero{min-height:78vh;background:linear-gradient(90deg,rgba(0,0,0,.68),rgba(0,0,0,.12)),url('images/wedding-moment-01.webp') center 38%/cover;display:flex;align-items:center;padding:8% 10%;color:#fff}
 .hero-copy{max-width:620px}
 .eyebrow{color:#dfc59a;letter-spacing:4px;text-transform:uppercase;font-size:11px}
@@ -90,7 +105,7 @@ nav a:hover,nav a.active{color:var(--gold)}
 .intro{text-align:center;padding:85px 8% 40px}
 .intro h2,.section-head h2{font:42px Georgia,serif;font-weight:400;margin:12px 0}
 .intro p{max-width:650px;margin:0 auto;color:var(--muted);line-height:1.8}
-.services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:1100px;margin:0 auto;padding:10px 6% 30px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1100px;margin:0 auto;padding:10px 6% 30px}
 .services a{background:#fff;border-top:2px solid var(--gold);padding:22px 18px;min-height:132px;display:flex;flex-direction:column;gap:8px}
 .services a:hover{background:#fffdf8}
 .services span{color:var(--gold);letter-spacing:2px;font-size:11px}
@@ -100,10 +115,9 @@ nav a:hover,nav a.active{color:var(--gold)}
 .section-head{text-align:center;margin-bottom:30px}
 .section-head p{color:var(--muted);font-size:13px;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.photo{border:0;padding:0;background:#ddd;cursor:pointer;overflow:hidden;min-height:250px;width:100%}
-.photo img{width:100%;height:100%;min-height:250px;max-height:480px;object-fit:cover;display:block;transition:transform .5s}
-.photo:hover img{transform:scale(1.04)}
-.grid .photo:nth-child(3n+2){transform:translateY(22px)}
+.photo{border:0;padding:0;background:#e7e1d8;cursor:pointer;width:100%;display:block}
+.photo img{width:100%;height:auto;object-fit:contain;background:#e7e1d8;display:block}
+.extra-grid:not(.has-items){display:none}
 .studio{background:#10172c;color:#fff}
 .studio .section-head p,.studio .mascot-copy p{color:#d5d9e5}
 .studio .mascot-copy h2{color:#f2d18c}
@@ -135,7 +149,7 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
 .lb-nav{top:50%;transform:translateY(-50%);font-size:32px;line-height:1;background:rgba(0,0,0,.35)}
 .lb-nav.prev{left:12px}
 .lb-nav.next{right:12px}
-@media(max-width:1240px){
+@media(max-width:1580px){
   .menu-toggle{display:inline-flex}
   .topbar{flex-wrap:wrap;gap:12px}
   nav{display:none;position:absolute;left:0;right:0;top:100%;background:#111;flex-direction:column;gap:0;padding:6px 6% 16px;box-shadow:0 18px 40px rgba(0,0,0,.35);max-height:calc(100vh - 72px);overflow:auto}
@@ -143,15 +157,13 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
   nav a{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;min-height:44px}
 }
 @media(max-width:980px){
-  .services{grid-template-columns:1fr 1fr}
   .video-cards{grid-template-columns:1fr 1fr}
+  .profile-grid{grid-template-columns:1fr}
   .mascot-grid{grid-template-columns:1fr}
 }
 @media(max-width:760px){
   .hero{min-height:70vh;padding:18% 7%}
   .grid{grid-template-columns:repeat(2,1fr);gap:8px}
-  .photo,.photo img{min-height:190px}
-  .grid .photo:nth-child(3n+2){transform:none}
   .intro h2,.section-head h2,.band h2,.contact h2{font-size:34px}
   .contact{padding:64px 6%}
   .contact-details{gap:15px;flex-direction:column}
@@ -166,7 +178,6 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .photo img{transition:none}
 }
 </style>
 </head>
@@ -183,6 +194,7 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
     <a href="#weddings">Weddings</a>
     <a href="#portraits">Portraits</a>
     <a href="#ceremony">Ceremony</a>
+    <a href="#events">Events</a>
     <a href="#mascots">Mascot Hire</a>
     <a href="#studio">Studio Rental</a>
     <a href="#videos">Wedding Videos</a>
@@ -199,23 +211,30 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
     <a class="btn btn-line" href="#contact">Book your date</a>
   </div>
 </div></section>
-<section class="intro"><div class="eyebrow">Every frame tells a story</div><h2>Your moments. Your story.</h2><p>From the quiet details to the biggest celebrations, we preserve the real moments and beautiful memories that make every wedding unique.</p></section>
+<section class="intro"><div class="eyebrow">Every frame tells a story</div><h2>Your moments. Your story.</h2><p id="intro-text">From the quiet details to the biggest celebrations, we preserve the real moments and beautiful memories that make every wedding unique.</p></section>
 <section class="services" aria-label="Services">
   <a href="#weddings"><span>01</span><strong>Wedding photography</strong><em>Real emotion, timeless memories</em></a>
   <a href="#videos"><span>02</span><strong>Wedding films</strong><em>Short highlights from real celebrations</em></a>
   <a href="#mascots"><span>03</span><strong>Mascot hire</strong><em>GWAN FUN MASCOT in Dar es Salaam</em></a>
   <a href="#studio"><span>04</span><strong>Studio rental</strong><em>Cameras, screens, lights and sound</em></a>
+  <a href="#events"><span>05</span><strong>Birthday & events</strong><em>Parties and family celebrations</em></a>
 </section>
 
 <section class="gallery-section" id="weddings">
  <div class="section-head"><div class="eyebrow">The collection</div><h2>Wedding Moments</h2><p>REAL EMOTION · TIMELESS MEMORIES</p></div>
- <div class="grid">
+ <div class="grid" id="weddings-grid">
   <button class="photo" type="button" data-full="images/wedding-moment-01.webp"><img src="images/wedding-moment-01.webp" width="1365" height="2048" alt="Bride and groom sharing a romantic wedding moment"></button>
   <button class="photo" type="button" data-full="images/wedding-moment-02.webp"><img src="images/wedding-moment-02.webp" width="1365" height="2048" alt="Bride embracing the groom" loading="lazy" decoding="async"></button>
   <button class="photo" type="button" data-full="images/wedding-moment-03.webp"><img src="images/wedding-moment-03.webp" width="1365" height="2048" alt="Wedding couple portrait at night" loading="lazy" decoding="async"></button>
   <button class="photo" type="button" data-full="images/wedding-moment-04.webp"><img src="images/wedding-moment-04.webp" width="1365" height="2048" alt="Bride and groom together" loading="lazy" decoding="async"></button>
   <button class="photo" type="button" data-full="images/wedding-moment-05.webp"><img src="images/wedding-moment-05.webp" width="1365" height="2048" alt="Bride and groom holding hands" loading="lazy" decoding="async"></button>
  </div>
+</section>
+
+<section class="gallery-section" id="events">
+ <div class="section-head"><div class="eyebrow">Celebrations</div><h2>Birthday & Events</h2><p>PARTIES · FAMILY · SPECIAL OCCASIONS</p></div>
+ <div class="grid" id="events-grid"></div>
+ <p class="empty-note" id="events-empty">Event photographs published from the studio desk will appear here.</p>
 </section>
 
 <section class="gallery-section" id="portraits">
@@ -241,43 +260,92 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
   <div><img src="images/gwan-fun-mascot-logo.webp" width="1254" height="1254" alt="GWAN FUN MASCOT crowned bear logo" loading="lazy" decoding="async"></div>
   <div class="mascot-copy">
    <h2>Bring more fun to your event.</h2>
-   <p>We provide mascot rental services to make celebrations more exciting, memorable and fun for children and guests across Dar es Salaam.</p>
-   <div class="service-tags"><span>Birthday Parties</span><span>Weddings</span><span>School Parties</span><span>Graduations</span><span>Gift Giving</span><span>Corporate Events</span></div>
+   <p id="mascot-body">We provide mascot rental services to make celebrations more exciting, memorable and fun for children and guests across Dar es Salaam.</p>
+   <div class="service-tags" id="mascot-tags"><span>Birthday Parties</span><span>Weddings</span><span>School Parties</span><span>Graduations</span><span>Gift Giving</span><span>Corporate Events</span></div>
    <div class="btn-row">
     <a class="btn" href="https://wa.me/255676664589?text=Hello%20GWAN%20FUN%20MASCOT%2C%20I%20would%20like%20to%20book%20a%20mascot." target="_blank" rel="noopener">Book a Mascot</a>
     <a class="btn" href="https://www.instagram.com/gwan_mascots?hvrq=MWU1enhtc3F5YWswMw==" target="_blank" rel="noopener">View Mascot Instagram</a>
    </div>
   </div>
  </div>
- <div class="poster"><img src="images/gwan-fun-mascot-promo.webp" width="1199" height="1312" alt="GWAN FUN MASCOT event services promotional poster" loading="lazy" decoding="async"></div>
+ <div class="poster"><img class="promo-full" src="images/gwan-fun-mascot-promo.webp" width="1199" height="1312" alt="GWAN FUN MASCOT event services promotional poster" loading="lazy" decoding="async"></div>
+ <div class="grid extra-grid" id="mascot-extra"></div>
 </section>
 <section class="mascot-section studio" id="studio">
- <div class="section-head"><div class="eyebrow">Professional event production equipment</div><h2>GWAN Studio Rental</h2><p lang="sw">FANYA TUKIO LAKO LIONEKANE KAMA SHOW YA TV</p></div>
+ <div class="section-head"><div class="eyebrow">Professional event production equipment</div><h2>GWAN Studio Rental</h2><p id="studio-kicker" lang="sw">FANYA TUKIO LAKO LIONEKANE KAMA SHOW YA TV</p></div>
  <div class="mascot-grid">
-  <div><img src="images/gwan-studio-rental-promo.jpg" width="832" height="1248" alt="GWAN Studio Rental promotional poster showing camera, TV and production equipment" loading="lazy" decoding="async"></div>
+  <div><img class="promo-full" src="images/gwan-studio-rental-promo.jpg" width="832" height="1248" alt="GWAN Studio Rental promotional poster showing camera, TV and production equipment" loading="lazy" decoding="async"></div>
   <div class="mascot-copy">
    <h2>Make your event look spectacular.</h2>
-   <p lang="sw">Tunatoa huduma ya kukodisha vifaa vya kisasa kwa ajili ya wedding coverage, live display, video production na matukio mbalimbali.</p>
-   <div class="service-tags"><span>Camera NX / Sony NX100</span><span>Gimbal</span><span>Microphones</span><span>TV 55 inches</span><span>TV 65 inches</span><span>Camera Stand & Tripod</span><span>Studio / Event Lights</span><span>Drones</span><span>Audio Mixer</span></div>
+   <p id="studio-body" lang="sw">Tunatoa huduma ya kukodisha vifaa vya kisasa kwa ajili ya wedding coverage, live display, video production na matukio mbalimbali.</p>
+   <div class="service-tags" id="studio-tags"><span>Camera NX / Sony NX100</span><span>Gimbal</span><span>Microphones</span><span>TV 55 inches</span><span>TV 65 inches</span><span>Camera Stand & Tripod</span><span>Studio / Event Lights</span><span>Drones</span><span>Audio Mixer</span></div>
    <div class="btn-row">
     <a class="btn" href="https://wa.me/255676664589?text=Hello%20GWAN%20Studio%20Rental%2C%20I%20would%20like%20to%20hire%20equipment." target="_blank" rel="noopener">Book Equipment on WhatsApp</a>
    </div>
   </div>
  </div>
+ <div class="grid extra-grid" id="studio-extra"></div>
 </section>
 <section class="video-section" id="videos">
  <div class="section-head"><div class="eyebrow">Watch the memories</div><h2>Wedding Films & Highlights</h2><p>SHORT VIDEOS · REAL CELEBRATIONS · UNFORGETTABLE MOMENTS</p></div>
- <div class="video-cards">
+ <div class="video-cards" id="video-cards">
   <div class="video-card"><video controls playsinline preload="none" poster="images/wedding-moment-01.webp"><source src="videos/wedding-highlight-01.mp4" type="video/mp4">Your browser does not support video.</video><strong>Wedding Highlight 01</strong><p>A short wedding moment captured by GWAN GRAPHER PRO.</p></div>
   <div class="video-card"><video controls playsinline preload="none" poster="images/wedding-moment-03.webp"><source src="videos/wedding-highlight-02.mp4" type="video/mp4">Your browser does not support video.</video><strong>Wedding Highlight 02</strong><p>Beautiful moments from a special celebration.</p></div>
   <div class="video-card"><video controls playsinline preload="none" poster="images/ceremony-01.jpg"><source src="videos/wedding-highlight-03.mp4" type="video/mp4">Your browser does not support video.</video><strong>Wedding Highlight 03</strong><p>More memories and event highlights.</p></div>
  </div>
 </section>
-<section class="social-section"><div class="eyebrow">Follow our work</div><h2>Connect with GWAN</h2><p>Photography, wedding stories and event entertainment.</p>
- <div class="social-links">
-  <a href="https://www.instagram.com/gwan_grapher_pro?lqvp=MXkwcmp6ZnJ4OXhvcg==" target="_blank" rel="noopener">Instagram · Photography</a>
-  <a href="https://www.facebook.com/share/1FowTEMAM1/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a>
-  <a href="https://www.instagram.com/gwan_mascots?hvrq=MWU1enhtc3F5YWswMw==" target="_blank" rel="noopener">Instagram · Mascots</a>
+<section class="social-section" id="social"><div class="eyebrow">Follow our work</div><h2>Connect with GWAN</h2><p>Photography, wedding stories and event entertainment.</p>
+ <div class="profile-grid">
+  <article class="profile-card" data-profile="instagram-photo">
+   <div class="profile-top">
+    <img class="profile-photo" src="images/wedding-moment-01.webp" width="1365" height="2048" alt="GWAN GRAPHER PRO photography">
+    <div>
+     <div class="profile-meta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 4.6A4.4 4.4 0 1 0 16.4 12 4.4 4.4 0 0 0 12 7.6zm6.3-.95a1.05 1.05 0 1 0 1.05 1.05 1.05 1.05 0 0 0-1.05-1.05zM12 9.3A2.7 2.7 0 1 1 9.3 12 2.7 2.7 0 0 1 12 9.3z"/></svg><span>Instagram</span></div>
+     <h3>GWAN GRAPHER PRO</h3>
+     <div class="username">@gwan_grapher_pro</div>
+    </div>
+   </div>
+   <p class="profile-copy">Wedding photography, portraits and films from Dar es Salaam.</p>
+   <div class="profile-previews">
+    <img src="images/wedding-moment-02.webp" alt="Bride embracing the groom" loading="lazy" decoding="async">
+    <img src="images/bride-portrait-01.webp" alt="Elegant bridal portrait" loading="lazy" decoding="async">
+    <img src="images/ceremony-01.jpg" alt="Wedding ceremony signing" loading="lazy" decoding="async">
+   </div>
+   <a class="btn visit" href="https://www.instagram.com/gwan_grapher_pro?lqvp=MXkwcmp6ZnJ4OXhvcg==" target="_blank" rel="noopener">Visit profile</a>
+  </article>
+  <article class="profile-card" data-profile="facebook">
+   <div class="profile-top">
+    <img class="profile-photo" src="images/couple-portrait-02.webp" width="1365" height="2048" alt="Bride and groom wedding portrait">
+    <div>
+     <div class="profile-meta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg><span>Facebook</span></div>
+     <h3>GWAN GRAPHER PRO</h3>
+     <div class="username" hidden></div>
+    </div>
+   </div>
+   <p class="profile-copy">Photographs and stories from weddings, portraits and celebrations.</p>
+   <div class="profile-previews">
+    <img src="images/couple-portrait-01.webp" alt="Newlyweds embracing" loading="lazy" decoding="async">
+    <img src="images/wedding-moment-04.webp" alt="Bride and groom together" loading="lazy" decoding="async">
+    <img src="images/bride-portrait-02.webp" alt="Bride in a wedding gown" loading="lazy" decoding="async">
+   </div>
+   <a class="btn visit" href="https://www.facebook.com/share/1FowTEMAM1/?mibextid=wwXIfr" target="_blank" rel="noopener">Visit profile</a>
+  </article>
+  <article class="profile-card" data-profile="instagram-mascot">
+   <div class="profile-top">
+    <img class="profile-photo" src="images/gwan-fun-mascot-logo.webp" width="1254" height="1254" alt="GWAN FUN MASCOT crowned bear logo">
+    <div>
+     <div class="profile-meta"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 4.6A4.4 4.4 0 1 0 16.4 12 4.4 4.4 0 0 0 12 7.6zm6.3-.95a1.05 1.05 0 1 0 1.05 1.05 1.05 1.05 0 0 0-1.05-1.05zM12 9.3A2.7 2.7 0 1 1 9.3 12 2.7 2.7 0 0 1 12 9.3z"/></svg><span>Instagram</span></div>
+     <h3>GWAN FUN MASCOT</h3>
+     <div class="username">@gwan_mascots</div>
+    </div>
+   </div>
+   <p class="profile-copy">Mascot hire for birthdays, weddings, schools and events in Dar es Salaam.</p>
+   <div class="profile-previews">
+    <img src="images/gwan-fun-mascot-promo.webp" alt="GWAN FUN MASCOT event services promotional poster" loading="lazy" decoding="async">
+    <img src="images/gwan-studio-rental-promo.jpg" alt="GWAN Studio Rental promotional poster" loading="lazy" decoding="async">
+   </div>
+   <a class="btn visit" href="https://www.instagram.com/gwan_mascots?hvrq=MWU1enhtc3F5YWswMw==" target="_blank" rel="noopener">Visit profile</a>
+  </article>
  </div>
 </section>
 
@@ -320,7 +388,7 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
  </div>
 </section>
 </main>
-<footer>© <span id="year"></span> GWAN GRAPHER PRO & GWAN FUN MASCOT · ALL RIGHTS RESERVED · DAR ES SALAAM</footer>
+<footer><div>© <span id="year"></span> GWAN GRAPHER PRO & GWAN FUN MASCOT · ALL RIGHTS RESERVED · DAR ES SALAAM</div><div><a href="admin.html">Owner login</a></div></footer>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Expanded photograph">
   <p class="lb-count" id="lb-count"></p>
   <button class="close" type="button" aria-label="Close">&times;</button>
@@ -331,135 +399,8 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
   </figure>
   <button class="lb-nav next" type="button" aria-label="Next photograph">&#8250;</button>
 </div>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-
-const nav=document.getElementById('site-nav');
-const menuBtn=document.querySelector('.menu-toggle');
-const menuLabel=menuBtn.querySelector('.menu-label');
-function setMenu(open){
-  nav.classList.toggle('open',open);
-  menuBtn.setAttribute('aria-expanded',open?'true':'false');
-  menuLabel.textContent=open?'Close':'Menu';
-}
-menuBtn.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
-
-const links=[...nav.querySelectorAll('a')];
-const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
-const spy=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-    if(!entry.isIntersecting) return;
-    const id='#'+entry.target.id;
-    links.forEach(link=>link.classList.toggle('active',link.getAttribute('href')===id));
-  });
-},{rootMargin:'-45% 0px -45% 0px',threshold:0.01});
-sections.forEach(section=>spy.observe(section));
-
-const box=document.getElementById('lightbox');
-const big=box.querySelector('img');
-const caption=document.getElementById('lb-caption');
-const counter=document.getElementById('lb-count');
-let group=[];
-let index=0;
-let lastFocus=null;
-
-function show(next){
-  if(!group.length) return;
-  index=(next+group.length)%group.length;
-  const item=group[index];
-  const thumb=item.querySelector('img');
-  big.src=item.dataset.full;
-  big.alt=thumb?thumb.alt:'Expanded wedding photograph';
-  caption.textContent=big.alt;
-  counter.textContent=(index+1)+' / '+group.length;
-}
-
-function openAt(button){
-  const grid=button.closest('.grid');
-  group=[...grid.querySelectorAll('.photo')];
-  index=group.indexOf(button);
-  lastFocus=button;
-  show(index);
-  box.classList.add('open');
-  box.setAttribute('aria-hidden','false');
-  document.body.classList.add('lb-open');
-  box.querySelector('.close').focus();
-}
-
-function closeBox(){
-  box.classList.remove('open');
-  box.setAttribute('aria-hidden','true');
-  document.body.classList.remove('lb-open');
-  big.src='';
-  if(lastFocus) lastFocus.focus();
-}
-
-document.querySelectorAll('.photo').forEach(button=>{
-  button.addEventListener('click',()=>openAt(button));
-});
-box.querySelector('.close').addEventListener('click',closeBox);
-box.querySelector('.prev').addEventListener('click',()=>show(index-1));
-box.querySelector('.next').addEventListener('click',()=>show(index+1));
-box.addEventListener('click',e=>{if(e.target===box) closeBox();});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-    if(box.classList.contains('open')) closeBox();
-    else if(nav.classList.contains('open')) setMenu(false);
-  }
-  if(!box.classList.contains('open')) return;
-  if(e.key==='ArrowRight') show(index+1);
-  if(e.key==='ArrowLeft') show(index-1);
-  if(e.key==='Tab'){
-    const focusable=[...box.querySelectorAll('button')];
-    const first=focusable[0];
-    const last=focusable[focusable.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-  }
-});
-
-let touchX=null;
-box.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
-box.addEventListener('touchend',e=>{
-  if(touchX==null) return;
-  const dx=e.changedTouches[0].clientX-touchX;
-  if(Math.abs(dx)>50) show(dx<0?index+1:index-1);
-  touchX=null;
-},{passive:true});
-
-document.querySelectorAll('video').forEach(video=>{
-  video.addEventListener('play',()=>{
-    document.querySelectorAll('video').forEach(other=>{if(other!==video) other.pause();});
-  });
-});
-
-const form=document.getElementById('enquire');
-const formStatus=document.getElementById('form-status');
-form.addEventListener('submit',e=>{
-  e.preventDefault();
-  const data=new FormData(form);
-  const name=String(data.get('name')||'').trim();
-  if(!name){formStatus.textContent='Please add your name.';return;}
-  const lines=[
-    'Hello GWAN GRAPHER PRO,',
-    'I would like to enquire about: '+data.get('service'),
-    'Name: '+name
-  ];
-  const date=String(data.get('date')||'').trim();
-  const phone=String(data.get('phone')||'').trim();
-  const message=String(data.get('message')||'').trim();
-  if(date) lines.push('Event date: '+date);
-  if(phone) lines.push('Phone: '+phone);
-  if(message) lines.push('Message: '+message);
-  const url='https://wa.me/255676664589?text='+encodeURIComponent(lines.join('\n'));
-  const link=document.createElement('a');
-  link.href=url;
-  link.target='_blank';
-  link.rel='noopener';
-  link.click();
-  formStatus.textContent='WhatsApp should open with your message. If it does not, use the WhatsApp button below.';
-});
-</script>
+<script src="assets/supabase.js"></script>
+<script src="config.js"></script>
+<script src="assets/gwan-public.js"></script>
 </body>
 </html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<title>Owner login | GWAN GRAPHER PRO</title>
+<style>
+:root{--ink:#171717;--muted:#777;--cream:#f7f4ef;--gold:#b99a68}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:var(--ink)}
+a{color:inherit}
+button,input,select,textarea{font:16px Arial,Helvetica,sans-serif;color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 6%;background:#111;color:#fff}
+header a{font-family:Georgia,serif;letter-spacing:2px;text-decoration:none}
+header span{color:var(--gold)}
+header .btn{color:#fff}
+main{max-width:980px;margin:0 auto;padding:28px 6% 72px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(32px,6vw,48px);margin:12px 0}
+.panel{background:#fff;padding:22px;margin:16px 0;display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#666}
+input,select,textarea{border:1px solid #e4dccf;background:#fbfaf7;padding:12px;width:100%;text-transform:none;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 16px;background:var(--gold);color:#111;border:0;letter-spacing:1px;text-transform:uppercase;font-size:12px;cursor:pointer}
+.btn-line{background:transparent;border:1px solid var(--gold)}
+.btn:disabled{opacity:.55;cursor:wait}
+.row-actions,.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{background:transparent;border:1px solid #ddd;min-height:44px;padding:10px 12px;cursor:pointer}
+.tab.on{border-color:var(--gold);background:#fff}
+.hint,.status{color:#666;line-height:1.5;margin:0}
+.status.bad{color:#8a2a2a}
+.status.ok{color:#1e4d32}
+.setup ol{line-height:1.6;padding-left:18px}
+.setup code,pre{font-family:Consolas,monospace;font-size:13px;background:#f6f1e8;padding:2px 4px}
+pre{padding:12px;overflow:auto;white-space:pre-wrap}
+.progress{height:8px;background:#eee}
+.progress span{display:block;height:100%;width:0;background:var(--gold)}
+#local-preview img,#local-preview video,.media-card img,.media-card video,.thumbs img,.avatar{width:100%;max-height:360px;object-fit:contain;background:#efeae3}
+.avatar{width:96px;height:96px;object-fit:contain;background:#efeae3}
+.media-card{display:grid;gap:12px;background:#fff;padding:16px;margin:12px 0}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meta{color:#777;font-size:13px}
+@media(min-width:760px){.media-card{grid-template-columns:180px 1fr}.media-card img,.media-card video{width:180px;height:180px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">GWAN <span>GRAPHER PRO</span></a>
+  <button class="btn btn-line" id="logout" type="button" hidden>Sign out</button>
+</header>
+<main>
+  <p class="hint">Owner access only. There is no public registration.</p>
+  <h1>Studio desk</h1>
+
+  <section class="panel setup" id="setup" hidden>
+    <h2>Connect storage before signing in</h2>
+    <p>The dashboard is not connected yet. Photos and videos cannot be uploaded until Supabase is configured. The public website still shows its existing pictures and films.</p>
+    <ol>
+      <li>Create a Supabase project.</li>
+      <li>Open the SQL Editor and run <code>supabase/schema.sql</code> from this repository.</li>
+      <li>In Authentication, keep Email enabled and turn off “Allow new users to sign up”.</li>
+      <li>Add one user in Authentication → Users. That person is the only owner. Choose a private password there. Do not put the password in the website files.</li>
+      <li>Run this in the SQL Editor, using that same email:</li>
+    </ol>
+    <pre>insert into public.admins (id, email)
+select id, email from auth.users
+where email = 'owner@example.com';</pre>
+    <ol start="6">
+      <li>Copy the project URL and the anon public key from Project Settings → API. Do not copy the service_role key into the website.</li>
+      <li>On Coolify, set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> and deploy with the included Dockerfile (nginx:alpine). If this app stays on the Static build pack, put those two values in <code>config.js</code> instead.</li>
+      <li>Open this page again and sign in. Published files then appear on the public website.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="login-panel" hidden>
+    <h2>Sign in</h2>
+    <form id="login-form">
+      <label>Email<input id="login-email" name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="status" id="login-status" role="status"></p>
+  </section>
+
+  <section id="app" hidden>
+    <p class="hint">Signed in as <strong id="who"></strong></p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" type="button" data-pane="media" role="tab" aria-selected="true">Media</button>
+      <button class="tab" type="button" data-pane="profiles" role="tab" aria-selected="false">Social profiles</button>
+      <button class="tab" type="button" data-pane="page" role="tab" aria-selected="false">Text & contact</button>
+    </div>
+
+    <div class="pane" id="pane-media">
+      <form class="panel" id="upload-form">
+        <h2>Upload</h2>
+        <p class="hint">The file stays unpublished until you press Publish. Preview it here before it goes on the website. Maximum size is 50 MB.</p>
+        <label>File<input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" required></label>
+        <div id="local-preview"></div>
+        <label>Title<input id="upload-title" name="title" required maxlength="140"></label>
+        <label>Description<textarea id="upload-description" name="description" rows="3" maxlength="800"></textarea></label>
+        <label>Category<select id="upload-category" name="category"></select></label>
+        <div class="progress" id="progress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-bar"></span></div>
+        <button class="btn" id="upload-button" type="submit">Upload draft</button>
+        <p class="status" id="upload-status" role="status"></p>
+      </form>
+      <div class="panel">
+        <h2>Library</h2>
+        <label>Show<select id="filter"></select></label>
+        <p class="status" id="media-status" role="status"></p>
+        <div id="media-list"></div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-profiles" hidden>
+      <div class="panel">
+        <h2>Social profile cards</h2>
+        <p class="hint">These cards use your real profile links. Follower counts are not shown. Preview pictures come from your own files.</p>
+        <div id="profile-forms"></div>
+        <button class="btn" id="profile-save" type="button">Save profile cards</button>
+        <p class="status" id="profile-status" role="status"></p>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-page" hidden>
+      <form class="panel" id="page-form">
+        <h2>Services and booking details</h2>
+        <label>Phone as shown<input id="phone-display" required></label>
+        <label>Phone link<input id="phone-tel" required placeholder="+255676664589"></label>
+        <label>Email<input id="email" type="email" required></label>
+        <label>WhatsApp number<input id="whatsapp" required placeholder="255676664589"></label>
+        <label>Intro<textarea id="intro" rows="4"></textarea></label>
+        <label>Mascot description<textarea id="mascot-body" rows="4"></textarea></label>
+        <label>Studio description<textarea id="studio-body" rows="4"></textarea></label>
+        <label>Studio heading line<textarea id="studio-kicker" rows="2"></textarea></label>
+        <label>Mascot tags, separated by commas<textarea id="mascot-tags" rows="3"></textarea></label>
+        <label>Studio tags, separated by commas<textarea id="studio-tags" rows="3"></textarea></label>
+        <button class="btn" type="submit">Save text and contact</button>
+        <p class="status" id="page-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="assets/supabase.js"></script>
+<script src="config.js"></script>
+<script src="assets/gwan-admin.js"></script>
+</body>
+</html>
