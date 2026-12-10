@@ -1,0 +1,11 @@
+# Local test only. Do not select this file as the Coolify build.
+# Coolify should run the Dockerfile and use a separate PostgreSQL service.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gwan
+      POSTGRES_PASSWORD: gwan
+      POSTGRES_DB: gwan
+    ports:
+      - "54329:5432"

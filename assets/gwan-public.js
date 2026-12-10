@@ -177,50 +177,21 @@
     }
   }
 
-  function isStoragePath(value) {
-    return typeof value === "string" && /^[a-z]+\/[0-9a-f-]{36}\.[a-z0-9]+$/.test(value);
-  }
-
-  function isLocalAsset(value) {
-    return typeof value === "string" && /^(images|videos)\//.test(value);
-  }
-
-  function configured() {
-    const config = window.GWAN_CONFIG || {};
-    if (!config.supabaseUrl || !config.supabaseAnonKey || String(config.supabaseAnonKey).length < 20) return false;
-    try {
-      const url = new URL(config.supabaseUrl);
-      if (url.protocol === "https:") return true;
-      const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-      return local && url.protocol === "http:";
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function client() {
-    if (!configured() || !window.supabase || !window.supabase.createClient) return null;
-    return window.supabase.createClient(window.GWAN_CONFIG.supabaseUrl, window.GWAN_CONFIG.supabaseAnonKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-  }
-
-  function photoButton(row, src) {
+  function photoButton(row) {
     const button = document.createElement("button");
     button.className = "photo";
     button.type = "button";
-    button.dataset.full = src;
+    button.dataset.full = row.url;
     const img = document.createElement("img");
-    img.src = src;
+    img.src = row.url;
     img.alt = row.title || "GWAN GRAPHER PRO photograph";
     img.loading = "lazy";
     img.decoding = "async";
     button.appendChild(img);
-    if (row.description) button.dataset.description = row.description;
     return button;
   }
 
-  function videoCard(row, src) {
+  function videoCard(row) {
     const card = document.createElement("div");
     card.className = "video-card";
     const video = document.createElement("video");
@@ -228,8 +199,8 @@
     video.playsInline = true;
     video.preload = "none";
     const source = document.createElement("source");
-    source.src = src;
-    source.type = String(row.storage_path || "").endsWith(".webm") ? "video/webm" : "video/mp4";
+    source.src = row.url;
+    source.type = String(row.url || "").indexOf(".webm") !== -1 ? "video/webm" : "video/mp4";
     video.appendChild(source);
     const title = document.createElement("strong");
     title.textContent = row.title || "Wedding film";
@@ -321,7 +292,7 @@
       if (copy && profile.description) copy.textContent = String(profile.description).slice(0, 400);
       const href = safeHttps(profile.url);
       if (visit && href) visit.href = href;
-      const photoSrc = resolveAsset(profile.profileImage, urls);
+      const photoSrc = resolveAsset(profile.profileImage);
       if (photo && photoSrc) {
         photo.src = photoSrc;
         photo.alt = (profile.name || "Profile") + " picture";
@@ -329,7 +300,7 @@
       const previews = card.querySelector(".profile-previews");
       if (previews && Array.isArray(profile.previews)) {
         const sources = profile.previews.map(function (item) {
-          return resolveAsset(item, urls);
+          return resolveAsset(item);
         }).filter(Boolean).slice(0, 3);
         if (sources.length) {
           previews.replaceChildren();
@@ -346,58 +317,29 @@
     });
   }
 
-  function resolveAsset(value, urls) {
-    if (isLocalAsset(value)) return value;
-    if (isStoragePath(value) && urls && urls[value]) return urls[value];
+  function resolveAsset(value) {
+    if (typeof value !== "string") return "";
+    if (/^(images|videos)\//.test(value)) return value;
+    if (/^\/uploads\/[a-z]+\/[0-9a-f-]{36}\.[a-z0-9]+$/.test(value)) return value;
     return "";
   }
 
-  async function signedMap(supabase, paths) {
-    const unique = paths.filter(function (path, position) {
-      return isStoragePath(path) && paths.indexOf(path) === position;
-    });
-    const map = {};
-    if (!unique.length) return map;
-    const { data, error } = await supabase.storage.from("gwan-media").createSignedUrls(unique, 60 * 60 * 6);
-    if (error || !data) throw error || new Error("Signed addresses were not returned.");
-    data.forEach(function (item) {
-      if (item && item.path && item.signedUrl && !item.error) map[item.path] = item.signedUrl;
-    });
-    return map;
-  }
-
   async function loadManaged() {
-    const supabase = client();
-    if (!supabase) return;
-    const content = await supabase.from("site_content").select("data").eq("id", "managed").maybeSingle();
-    if (content.error) throw content.error;
-    const media = await supabase.from("media").select("id,kind,category,title,description,storage_path,sort_order").eq("published", true).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
-    if (media.error) throw media.error;
-    const rows = (media.data || []).filter(function (row) {
-      return row.category !== "social";
-    });
-    const data = content.data ? content.data.data : null;
-    const wanted = [];
-    rows.forEach(function (row) { wanted.push(row.storage_path); });
-    if (data && Array.isArray(data.social)) {
-      data.social.forEach(function (profile) {
-        if (profile.profileImage) wanted.push(profile.profileImage);
-        if (Array.isArray(profile.previews)) profile.previews.forEach(function (item) { wanted.push(item); });
-      });
-    }
-    const urls = await signedMap(supabase, wanted);
-    rows.forEach(function (row) {
-      const src = urls[row.storage_path];
-      if (!src || row.category === "social") return;
+    const response = await fetch("/api/content", { headers: { Accept: "application/json" } });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data || !data.configured) return;
+    (data.media || []).forEach(function (row) {
+      if (!row.url || row.category === "social") return;
       if (row.kind === "video") {
         if (row.category === "wedding" || row.category === "films") {
           const films = document.getElementById("video-cards");
-          if (films) films.appendChild(videoCard(row, src));
+          if (films) films.appendChild(videoCard(row));
         } else {
           const extra = document.getElementById(CATEGORY_GRIDS[row.category] || "");
           if (extra) {
             extra.classList.add("has-items");
-            extra.appendChild(videoCard(row, src));
+            extra.appendChild(videoCard(row));
           }
         }
         return;
@@ -405,16 +347,14 @@
       const grid = document.getElementById(CATEGORY_GRIDS[row.category] || (row.category === "films" ? "weddings-grid" : ""));
       if (!grid) return;
       grid.classList.add("has-items");
-      grid.appendChild(photoButton(row, src));
+      grid.appendChild(photoButton(row));
     });
     const events = document.getElementById("events-grid");
     const eventsEmpty = document.getElementById("events-empty");
     if (events && eventsEmpty) eventsEmpty.hidden = events.classList.contains("has-items");
-    if (data) {
-      applyServices(data.services);
-      applyContact(data.contact);
-      applySocial(data.social, urls);
-    }
+    applyServices(data.services);
+    applyContact(data.contact);
+    applySocial(data.social);
   }
 
   loadManaged().catch(function (error) {

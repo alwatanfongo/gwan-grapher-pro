@@ -24,21 +24,17 @@ The repository root must directly contain index.html, images/, videos/ and READM
 Do not upload the enclosing folder as an extra nested directory. Do not delete or change
 any other server projects or Coolify resources.
 
-COOLIFY STATIC DEPLOYMENT (nginx)
-This website is finished HTML, CSS and JavaScript. It does not need Node, npm or a build step.
-In Coolify keep the build pack on Static so it is packaged with Nginx (nginx:alpine).
-Base directory: /
-Do not switch this repository to Nixpacks or a Node build pack.
-Leave images/ and videos/ at the repository root next to index.html.
-If you customise Nginx in Coolify, keep port 80, serve the site root, and allow video files
-to be requested normally so the wedding highlights can play.
+COOLIFY DEPLOYMENT
+The site is served by the Node.js server in this repository, not by the old static
+Nginx pack. In the existing Coolify application, use the Dockerfile and port 3000.
+PostgreSQL is a separate Coolify database. Uploads live on a volume at /data/uploads.
+Follow deploy/COOLIFY.txt. Do not switch other applications, and do not use Supabase.
+The original photographs and films in images/ and videos/ are still served.
 
 HOW TO ADD MORE PHOTOS LATER
-1. Copy the new JPG, JPEG, PNG or WEBP image into images/.
-2. Give it a simple filename, e.g. wedding-moment-06.webp. Avoid spaces where possible.
-3. Open index.html and copy one existing photo button in the relevant gallery.
-4. Change both occurrences of the old image filename in data-full and src to the new filename.
-5. Save, commit and push the changes to the main branch. Coolify should redeploy from GitHub.
+Use /admin.html after PostgreSQL is connected: upload the photo, then press Publish.
+You can still add a built-in photograph by copying it into images/ and adding a photo
+button in index.html, which is how the original gallery is stored.
 
 Example gallery entry:
 <button class="photo" type="button" data-full="images/wedding-moment-06.webp">
@@ -75,10 +71,10 @@ proportions. They are not cropped or stretched. The hero banner is still a full-
 background. Videos use the player controls and stay inside the screen on phones.
 
 OWNER DASHBOARD
-Open admin.html and sign in. There is no public registration and only one owner.
-Until Supabase is connected, the dashboard explains what is missing and does not pretend
-that an upload succeeded. The public pages keep the photographs and films already in
-images/ and videos/.
+Open /admin.html and sign in. There is no public registration and only one owner.
+Until PostgreSQL is connected, the dashboard explains what is missing and does not
+pretend that an upload succeeded. The public pages keep the photographs and films
+already in images/ and videos/.
 
 The dashboard can upload photos and videos, preview them, edit the title, description
 and category, publish, unpublish and delete them. It can also edit the service text,
@@ -92,35 +88,26 @@ Published catalogue items are added to the matching section the next time a visi
 opens the website. The original photographs and films stay on the page as well.
 
 BACKEND
-Supabase provides the database, login and private file storage.
-Row Level Security is the server-side check: only the row in public.admins can change
-anything. The website never receives the service_role key.
+Node.js serves the website and the /api routes. PostgreSQL, created as its own
+Coolify service, stores the owner account, sessions and catalogue. Uploaded files
+are stored on a Docker volume at /data/uploads. Supabase is not used.
 
-Environment variables, used by the Dockerfile entrypoint:
-- SUPABASE_URL: the project URL, for example https://YOUR_PROJECT.supabase.co
-- SUPABASE_ANON_KEY: the anon public key only
+Passwords are stored with scrypt. The session cookie is HTTP-only. A separate
+CSRF token is required for every change. Eight wrong passwords from the same
+address lock sign-in for 15 minutes. The database URL never goes into the browser.
 
-If Coolify stays on the Static build pack, it does not inject those variables.
-Put the same two values in config.js instead. Do not put the service_role key there.
+Environment variables are listed in .env.example. The Coolify steps are in
+deploy/COOLIFY.txt.
 
-ONE-TIME SETUP
-1. Create a Supabase project.
-2. In the SQL Editor, run supabase/schema.sql.
-3. Authentication: Email on. Turn off “Allow new users to sign up”.
-4. Authentication → Users → Add user. Choose the owner email and a private password.
-5. Run, with that email:
-   insert into public.admins (id, email)
-   select id, email from auth.users
-   where email = 'owner@example.com';
-6. Set the two environment variables and redeploy, or edit config.js.
-7. Open admin.html and sign in.
+The server creates the tables on startup. You do not run schema SQL by hand unless
+you want to inspect postgres/schema.sql.
 
 COOLIFY
-The public site is still static HTML. Keep the existing Static build pack and base
-directory / if you edit config.js by hand.
-To inject the environment variables, switch that resource to the Dockerfile in this
-repository. The image is nginx:alpine and listens on port 80. Do not switch on a
-Node or Nixpacks build.
+Keep this GitHub repository and the existing website application.
+Change that application from the static nginx build to the Dockerfile, port 3000.
+Add a new PostgreSQL service and a volume mounted at /data/uploads.
+Do not change or stop other applications on the Contabo server.
+The site is not production-ready until that deploy has been done and you have
+signed in and published a file. See deploy/COOLIFY.txt.
 
-The owner page is /admin.html.
 

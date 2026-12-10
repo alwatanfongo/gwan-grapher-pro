@@ -56,23 +56,17 @@ pre{padding:12px;overflow:auto;white-space:pre-wrap}
   <h1>Studio desk</h1>
 
   <section class="panel setup" id="setup" hidden>
-    <h2>Connect storage before signing in</h2>
-    <p>The dashboard is not connected yet. Photos and videos cannot be uploaded until Supabase is configured. The public website still shows its existing pictures and films.</p>
+    <h2>Connect the server before signing in</h2>
+    <p>The dashboard is not connected to PostgreSQL yet. Photos and videos cannot be uploaded. The public website still shows its existing pictures and films. This app does not use Supabase.</p>
     <ol>
-      <li>Create a Supabase project.</li>
-      <li>Open the SQL Editor and run <code>supabase/schema.sql</code> from this repository.</li>
-      <li>In Authentication, keep Email enabled and turn off “Allow new users to sign up”.</li>
-      <li>Add one user in Authentication → Users. That person is the only owner. Choose a private password there. Do not put the password in the website files.</li>
-      <li>Run this in the SQL Editor, using that same email:</li>
+      <li>In Coolify, add a new PostgreSQL service. Do not change or stop any other application on the server.</li>
+      <li>On this existing website application, switch the build to the Dockerfile in this repository. It listens on port 3000.</li>
+      <li>Set <code>DATABASE_URL</code> to that database’s internal URL. Set <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> (at least 10 characters). Leave <code>COOKIE_SECURE</code> as <code>auto</code>.</li>
+      <li>Add a persistent volume mounted at <code>/data/uploads</code> and set <code>UPLOAD_DIR=/data/uploads</code>. Without the volume, uploads disappear on the next deploy.</li>
+      <li>Redeploy only this application. Open this page and sign in. There is no public registration and no second account.</li>
+      <li>After you have signed in, remove <code>ADMIN_PASSWORD</code> from the Coolify environment and redeploy. The password stays hashed in the database.</li>
     </ol>
-    <pre>insert into public.admins (id, email)
-select id, email from auth.users
-where email = 'owner@example.com';</pre>
-    <ol start="6">
-      <li>Copy the project URL and the anon public key from Project Settings → API. Do not copy the service_role key into the website.</li>
-      <li>On Coolify, set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> and deploy with the included Dockerfile (nginx:alpine). If this app stays on the Static build pack, put those two values in <code>config.js</code> instead.</li>
-      <li>Open this page again and sign in. Published files then appear on the public website.</li>
-    </ol>
+    <p>The full checklist is in <code>deploy/COOLIFY.txt</code>.</p>
   </section>
 
   <section class="panel" id="login-panel" hidden>
@@ -143,8 +137,6 @@ where email = 'owner@example.com';</pre>
     </div>
   </section>
 </main>
-<script src="assets/supabase.js"></script>
-<script src="config.js"></script>
 <script src="assets/gwan-admin.js"></script>
 </body>
 </html>

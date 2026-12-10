@@ -10,12 +10,12 @@
   const PUBLIC_CATEGORIES = CATEGORIES.filter(function (item) { return item[0] !== "social"; });
   const MAX_BYTES = 50 * 1024 * 1024;
   const MIME = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
-    "image/gif": "gif",
-    "video/mp4": "mp4",
-    "video/webm": "webm"
+    "image/jpeg": true,
+    "image/png": true,
+    "image/webp": true,
+    "image/gif": true,
+    "video/mp4": true,
+    "video/webm": true
   };
   const PROFILES = [
     {
@@ -62,8 +62,7 @@
       studioTags: ["Camera NX / Sony NX100", "Gimbal", "Microphones", "TV 55 inches", "TV 65 inches", "Camera Stand & Tripod", "Studio / Event Lights", "Drones", "Audio Mixer"]
     }
   };
-
-  const state = { rows: [], urls: {}, confirmDelete: "", page: null, profiles: null };
+  const state = { rows: [], confirmDelete: "", page: null, profiles: null };
 
   function $(id) { return document.getElementById(id); }
   function status(id, text, kind) {
@@ -75,36 +74,65 @@
     const found = CATEGORIES.filter(function (item) { return item[0] === value; })[0];
     return found ? found[1] : value;
   }
-  function configured() {
-    const config = window.GWAN_CONFIG || {};
-    if (!config.supabaseUrl || !config.supabaseAnonKey || String(config.supabaseAnonKey).length < 20) return false;
-    try {
-      const url = new URL(config.supabaseUrl);
-      if (url.protocol === "https:") return true;
-      const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-      return local && url.protocol === "http:";
-    } catch (error) {
-      return false;
-    }
-  }
-  function storageError(xhr) {
-    try {
-      const body = JSON.parse(xhr.responseText);
-      return body.message || body.error || body.msg || ("Upload failed (" + xhr.status + ").");
-    } catch (error) {
-      return xhr.responseText ? xhr.responseText.slice(0, 240) : ("Upload failed (" + xhr.status + ").");
-    }
+  function csrf() {
+    const match = document.cookie.match(/(?:^|; )gwan_csrf=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
   }
   function fileError(file) {
     if (!file) return "Choose a photo or video first.";
-    if (!MIME[file.type]) return "Use a JPG, PNG, WEBP, GIF, MP4 or WEBM file. Nothing was uploaded.";
+    if (file.type && !MIME[file.type]) return "Use a JPG, PNG, WEBP, GIF, MP4 or WEBM file. Nothing was uploaded.";
     if (file.size > MAX_BYTES) return "This file is over 50 MB. Compress it and try again. Nothing was uploaded.";
     return "";
   }
-  function isStoragePath(value) {
-    return typeof value === "string" && /^[a-z]+\/[0-9a-f-]{36}\.[a-z0-9]+$/.test(value);
+  function previewSrc(value) {
+    if (!value) return "";
+    if (/^(images|videos)\//.test(value) || /^\/uploads\//.test(value)) return value;
+    return "";
   }
-
+  async function api(path, options) {
+    const opts = options || {};
+    const method = opts.method || "GET";
+    const headers = { Accept: "application/json" };
+    if (method !== "GET") headers["X-CSRF-Token"] = csrf();
+    let body = opts.body;
+    if (body && !(body instanceof FormData)) {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(body);
+    }
+    const response = await fetch(path, { method: method, headers: headers, body: body, credentials: "same-origin" });
+    const data = await response.json().catch(function () { return {}; });
+    if (!response.ok) throw new Error(data.error || "The request failed.");
+    return data;
+  }
+  function uploadFile(file, fields, onProgress) {
+    const problem = fileError(file);
+    if (problem) return Promise.reject(new Error(problem));
+    return new Promise(function (resolve, reject) {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/media");
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("Accept", "application/json");
+      xhr.setRequestHeader("X-CSRF-Token", csrf());
+      xhr.upload.onprogress = function (event) {
+        if (event.lengthComputable && onProgress) onProgress(Math.round(event.loaded / event.total * 100));
+      };
+      xhr.onload = function () {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText || "{}"); } catch (error) { data = {}; }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data.media);
+        else reject(new Error(data.error || "Upload failed."));
+      };
+      xhr.onerror = function () {
+        reject(new Error("The upload failed because the network connection dropped. Nothing on the website was changed."));
+      };
+      const body = new FormData();
+      body.append("file", file);
+      body.append("title", fields.title);
+      body.append("description", fields.description || "");
+      body.append("category", fields.category);
+      xhr.send(body);
+    });
+  }
   function fillSelect(select, includeSocial) {
     const items = includeSocial ? CATEGORIES : PUBLIC_CATEGORIES;
     select.replaceChildren();
@@ -115,75 +143,6 @@
       select.appendChild(option);
     });
   }
-
-  async function signedUrls(client, paths) {
-    const unique = paths.filter(function (path, index) {
-      return isStoragePath(path) && paths.indexOf(path) === index;
-    });
-    if (!unique.length) return {};
-    const { data, error } = await client.storage.from("gwan-media").createSignedUrls(unique, 60 * 60);
-    if (error) throw error;
-    const map = {};
-    (data || []).forEach(function (item) {
-      if (item && item.path && item.signedUrl && !item.error) map[item.path] = item.signedUrl;
-    });
-    return map;
-  }
-
-  function previewSrc(path) {
-    if (!path) return "";
-    if (/^(images|videos)\//.test(path)) return path;
-    return state.urls[path] || "";
-  }
-
-  function xhrUpload(token, path, file, onProgress) {
-    const base = String(window.GWAN_CONFIG.supabaseUrl).replace(/\/$/, "");
-    const url = base + "/storage/v1/object/gwan-media/" + path.split("/").map(encodeURIComponent).join("/");
-    return new Promise(function (resolve, reject) {
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", url);
-      xhr.setRequestHeader("Authorization", "Bearer " + token);
-      xhr.setRequestHeader("apikey", window.GWAN_CONFIG.supabaseAnonKey);
-      xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-      xhr.setRequestHeader("x-upsert", "false");
-      xhr.upload.onprogress = function (event) {
-        if (event.lengthComputable && onProgress) onProgress(Math.round(event.loaded / event.total * 100));
-      };
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status < 300) resolve();
-        else reject(new Error(storageError(xhr)));
-      };
-      xhr.onerror = function () {
-        reject(new Error("The upload failed because the network connection dropped. Nothing on the website was changed."));
-      };
-      xhr.send(file);
-    });
-  }
-
-  async function storeFile(client, file, category, title, onProgress) {
-    const problem = fileError(file);
-    if (problem) throw new Error(problem);
-    const session = (await client.auth.getSession()).data.session;
-    if (!session) throw new Error("Your login has expired. Sign in again. Nothing was uploaded.");
-    const path = category + "/" + crypto.randomUUID() + "." + MIME[file.type];
-    await xhrUpload(session.access_token, path, file, onProgress);
-    const row = {
-      kind: file.type.indexOf("video/") === 0 ? "video" : "photo",
-      category: category,
-      title: title,
-      description: "",
-      storage_path: path,
-      published: category === "social",
-      sort_order: 0
-    };
-    const inserted = await client.from("media").insert(row).select().single();
-    if (inserted.error) {
-      await client.storage.from("gwan-media").remove([path]);
-      throw new Error(inserted.error.message || "The catalogue could not be saved, so the uploaded file was removed.");
-    }
-    return inserted.data;
-  }
-
   function renderRows() {
     const list = $("media-list");
     const filter = $("filter").value;
@@ -199,17 +158,16 @@
     rows.forEach(function (row) {
       const card = document.createElement("article");
       card.className = "media-card";
-      const img = document.createElement(row.kind === "video" ? "video" : "img");
-      const src = state.urls[row.storage_path];
-      if (src) {
-        if (row.kind === "video") {
-          img.controls = true;
-          img.playsInline = true;
-          img.preload = "metadata";
-          img.src = src;
-        } else img.src = src;
+      const media = document.createElement(row.kind === "video" ? "video" : "img");
+      if (row.kind === "video") {
+        media.controls = true;
+        media.playsInline = true;
+        media.preload = "metadata";
+        media.src = row.url;
+      } else {
+        media.src = row.url;
+        media.alt = row.title;
       }
-      img.alt = row.title;
       const body = document.createElement("div");
       const heading = document.createElement("h3");
       heading.textContent = row.title;
@@ -226,7 +184,7 @@
       form.innerHTML = '<label>Title<input name="title" required maxlength="140"></label><label>Description<textarea name="description" maxlength="800" rows="3"></textarea></label><label>Category<select name="category"></select></label><label>Order<input name="sort_order" type="number" step="1"></label>';
       form.querySelector('[name="title"]').value = row.title;
       form.querySelector('[name="description"]').value = row.description || "";
-      form.querySelector('[name="sort_order"]').value = String(row.sort_order || 0);
+      form.querySelector('[name="sort_order"]').value = String(row.sortOrder || 0);
       const select = form.querySelector('[name="category"]');
       fillSelect(select, true);
       select.value = row.category;
@@ -254,37 +212,12 @@
       });
       publish.addEventListener("click", function () { togglePublished(row); });
       remove.addEventListener("click", function () { destroy(row); });
-      card.appendChild(img);
+      card.appendChild(media);
       card.appendChild(body);
       card.appendChild(form);
       list.appendChild(card);
     });
   }
-
-  async function refresh(client) {
-    const result = await client.from("media").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
-    if (result.error) throw result.error;
-    state.rows = result.data || [];
-    state.urls = await signedUrls(client, state.rows.map(function (row) { return row.storage_path; }));
-    const content = await client.from("site_content").select("data").eq("id", "managed").maybeSingle();
-    if (content.error) throw content.error;
-    const data = content.data && content.data.data ? content.data.data : null;
-    state.page = data || JSON.parse(JSON.stringify(DEFAULT_PAGE));
-    state.profiles = data && Array.isArray(data.social) ? data.social : JSON.parse(JSON.stringify(PROFILES));
-    if (data && data.social) {
-      const paths = [];
-      data.social.forEach(function (profile) {
-        if (profile.profileImage) paths.push(profile.profileImage);
-        (profile.previews || []).forEach(function (item) { paths.push(item); });
-      });
-      const extra = await signedUrls(client, paths);
-      Object.keys(extra).forEach(function (key) { state.urls[key] = extra[key]; });
-    }
-    fillPageForm();
-    fillProfileForm();
-    renderRows();
-  }
-
   function fillPageForm() {
     const page = state.page || DEFAULT_PAGE;
     $("phone-display").value = page.contact.phoneDisplay || "";
@@ -298,14 +231,23 @@
     $("mascot-tags").value = (page.services.mascotTags || []).join(", ");
     $("studio-tags").value = (page.services.studioTags || []).join(", ");
   }
-
+  function field(label, type, value, name) {
+    const wrap = document.createElement("label");
+    wrap.appendChild(document.createTextNode(label));
+    const input = document.createElement("input");
+    input.type = type;
+    input.name = name;
+    input.value = value;
+    input.maxLength = type === "url" ? 300 : 80;
+    wrap.appendChild(input);
+    return wrap;
+  }
   function fillProfileForm() {
     const wrap = $("profile-forms");
     wrap.replaceChildren();
-    (state.profiles || PROFILES).forEach(function (profile, index) {
+    (state.profiles || PROFILES).forEach(function (profile) {
       const card = document.createElement("article");
       card.className = "panel";
-      card.dataset.index = String(index);
       const title = document.createElement("h3");
       title.textContent = profile.name || "Profile";
       const photo = document.createElement("img");
@@ -317,7 +259,7 @@
       const username = field("Username", "text", profile.username || "", "username");
       const url = field("Profile link", "url", profile.url || "", "url");
       const description = document.createElement("label");
-      description.textContent = "Description";
+      description.appendChild(document.createTextNode("Description"));
       const area = document.createElement("textarea");
       area.name = "description";
       area.maxLength = 400;
@@ -325,7 +267,7 @@
       area.value = profile.description || "";
       description.appendChild(area);
       const profileFile = document.createElement("label");
-      profileFile.textContent = "Replace profile picture";
+      profileFile.appendChild(document.createTextNode("Replace profile picture"));
       const profileInput = document.createElement("input");
       profileInput.type = "file";
       profileInput.name = "profileFile";
@@ -344,7 +286,7 @@
         previews.appendChild(thumb);
       });
       const previewFile = document.createElement("label");
-      previewFile.textContent = "Replace preview photos";
+      previewFile.appendChild(document.createTextNode("Replace preview photos"));
       const previewInput = document.createElement("input");
       previewInput.type = "file";
       previewInput.name = "previewFiles";
@@ -374,51 +316,50 @@
       });
     });
   }
-
-  function field(label, type, value, name) {
-    const wrap = document.createElement("label");
-    wrap.appendChild(document.createTextNode(label));
-    const input = document.createElement("input");
-    input.type = type;
-    input.name = name;
-    input.value = value;
-    input.maxLength = type === "url" ? 300 : 80;
-    wrap.appendChild(input);
-    return wrap;
+  async function refresh() {
+    const media = await api("/api/media");
+    state.rows = media.media || [];
+    const site = await api("/api/site");
+    const data = site.site;
+    state.page = data || JSON.parse(JSON.stringify(DEFAULT_PAGE));
+    state.profiles = data && Array.isArray(data.social) && data.social.length ? data.social : JSON.parse(JSON.stringify(PROFILES));
+    if (data && data.contact) state.page.contact = data.contact;
+    if (data && data.services) state.page.services = data.services;
+    fillPageForm();
+    fillProfileForm();
+    renderRows();
   }
-
   async function saveDetails(form, id) {
-    const client = window.__gwanClient;
     const title = form.querySelector('[name="title"]').value.trim();
     if (!title) {
       status("media-status", "A title is required. Nothing was changed.", "bad");
       return;
     }
-    const update = await client.from("media").update({
-      title: title,
-      description: form.querySelector('[name="description"]').value.trim(),
-      category: form.querySelector('[name="category"]').value,
-      sort_order: Number(form.querySelector('[name="sort_order"]').value || 0)
-    }).eq("id", id);
-    if (update.error) {
-      status("media-status", update.error.message, "bad");
-      return;
+    try {
+      await api("/api/media/" + id, {
+        method: "PATCH",
+        body: {
+          title: title,
+          description: form.querySelector('[name="description"]').value.trim(),
+          category: form.querySelector('[name="category"]').value,
+          sortOrder: Number(form.querySelector('[name="sort_order"]').value || 0)
+        }
+      });
+      status("media-status", "Details saved.", "ok");
+      await refresh();
+    } catch (error) {
+      status("media-status", error.message, "bad");
     }
-    status("media-status", "Details saved.", "ok");
-    await refresh(client);
   }
-
   async function togglePublished(row) {
-    const client = window.__gwanClient;
-    const update = await client.from("media").update({ published: !row.published }).eq("id", row.id);
-    if (update.error) {
-      status("media-status", update.error.message, "bad");
-      return;
+    try {
+      await api("/api/media/" + row.id, { method: "PATCH", body: { published: !row.published } });
+      status("media-status", row.published ? "Unpublished. It no longer appears on the public site." : "Published. It appears when the public page is opened again.", "ok");
+      await refresh();
+    } catch (error) {
+      status("media-status", error.message, "bad");
     }
-    status("media-status", row.published ? "Unpublished. It no longer appears on the public site." : "Published. It appears when the public page is opened again.", "ok");
-    await refresh(client);
   }
-
   async function destroy(row) {
     if (state.confirmDelete !== row.id) {
       state.confirmDelete = row.id;
@@ -427,21 +368,46 @@
       return;
     }
     state.confirmDelete = "";
-    const client = window.__gwanClient;
-    const removed = await client.from("media").delete().eq("id", row.id);
-    if (removed.error) {
-      status("media-status", removed.error.message, "bad");
-      return;
-    }
-    const storage = await client.storage.from("gwan-media").remove([row.storage_path]);
-    if (storage.error) {
-      status("media-status", "Removed from the catalogue, but storage returned: " + storage.error.message, "bad");
-    } else {
+    try {
+      await api("/api/media/" + row.id, { method: "DELETE" });
       status("media-status", "Deleted.", "ok");
+      await refresh();
+    } catch (error) {
+      status("media-status", error.message, "bad");
     }
-    await refresh(client);
   }
-
+  function pagePayload() {
+    return {
+      contact: {
+        phoneDisplay: $("phone-display").value.trim(),
+        phoneTel: $("phone-tel").value.trim(),
+        email: $("email").value.trim(),
+        whatsapp: $("whatsapp").value.replace(/\D/g, "")
+      },
+      services: {
+        intro: $("intro").value.trim(),
+        mascotBody: $("mascot-body").value.trim(),
+        studioBody: $("studio-body").value.trim(),
+        studioKicker: $("studio-kicker").value.trim(),
+        mascotTags: $("mascot-tags").value.split(",").map(function (item) { return item.trim(); }).filter(Boolean),
+        studioTags: $("studio-tags").value.split(",").map(function (item) { return item.trim(); }).filter(Boolean)
+      }
+    };
+  }
+  function collectProfiles(current) {
+    return Array.prototype.slice.call($("profile-forms").children).map(function (card, index) {
+      const base = current[index] || PROFILES[index];
+      return {
+        id: base.id,
+        name: card.querySelector('[name="name"]').value.trim() || base.name,
+        username: card.querySelector('[name="username"]').value.trim(),
+        url: card.querySelector('[name="url"]').value.trim() || base.url,
+        description: card.querySelector('[name="description"]').value.trim(),
+        profileImage: base.profileImage,
+        previews: (base.previews || []).slice(0, 3)
+      };
+    });
+  }
   function showApp(email) {
     $("setup").hidden = true;
     $("login-panel").hidden = true;
@@ -455,29 +421,13 @@
     $("app").hidden = true;
     $("logout").hidden = true;
   }
-
-  async function enter(client, session) {
-    const owner = await client.from("admins").select("id,email").eq("id", session.user.id).maybeSingle();
-    if (owner.error) {
-      status("login-status", "The owner list could not be read. If this is a new project, run supabase/schema.sql. " + owner.error.message, "bad");
-      return;
-    }
-    if (!owner.data) {
-      await client.auth.signOut();
-      showLogin();
-      status("login-status", "This account is not the website owner. No public registration is available.", "bad");
-      return;
-    }
-    window.__gwanClient = client;
-    showApp(owner.data.email);
-    try {
-      await refresh(client);
-    } catch (error) {
-      status("media-status", error.message || "The catalogue could not be loaded.", "bad");
-    }
+  function showSetup() {
+    $("setup").hidden = false;
+    $("login-panel").hidden = true;
+    $("app").hidden = true;
+    $("logout").hidden = true;
   }
-
-  function bindUpload(client) {
+  function bindUpload() {
     const input = $("file");
     const preview = $("local-preview");
     input.addEventListener("change", function () {
@@ -523,118 +473,72 @@
       $("progress-bar").style.width = "0%";
       $("progress").setAttribute("aria-valuenow", "0");
       try {
-        const row = await storeFile(client, file, $("upload-category").value, title, function (percent) {
+        await uploadFile(file, {
+          title: title,
+          description: $("upload-description").value.trim(),
+          category: $("upload-category").value
+        }, function (percent) {
           $("progress-bar").style.width = percent + "%";
           $("progress").setAttribute("aria-valuenow", String(percent));
         });
-        const description = $("upload-description").value.trim();
-        if (description) {
-          const described = await client.from("media").update({ description: description }).eq("id", row.id);
-          if (described.error) throw described.error;
-        }
         status("upload-status", "Uploaded as an unpublished draft. Publish it when you want it on the website.", "ok");
         $("upload-form").reset();
         fillSelect($("upload-category"), false);
         preview.replaceChildren();
-        await refresh(client);
+        await refresh();
       } catch (error) {
-        status("upload-status", error.message || "Upload failed.", "bad");
+        status("upload-status", error.message, "bad");
       } finally {
         button.disabled = false;
         $("progress").hidden = true;
       }
     });
   }
-
-  function bindPage(client) {
+  function bindPage() {
     $("page-form").addEventListener("submit", async function (event) {
       event.preventDefault();
-      const contact = {
-        phoneDisplay: $("phone-display").value.trim(),
-        phoneTel: $("phone-tel").value.trim(),
-        email: $("email").value.trim(),
-        whatsapp: $("whatsapp").value.replace(/\D/g, "")
-      };
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
-        status("page-status", "Enter a valid email address. Nothing was saved.", "bad");
-        return;
+      const payload = pagePayload();
+      payload.social = $("profile-forms").children.length ? collectProfiles(state.profiles || PROFILES) : (state.profiles || PROFILES);
+      try {
+        await api("/api/site", { method: "PUT", body: payload });
+        status("page-status", "Saved. Reload the public website to see the text and contact details.", "ok");
+        await refresh();
+      } catch (error) {
+        status("page-status", error.message, "bad");
       }
-      if (!contact.whatsapp || !contact.phoneDisplay || !contact.phoneTel) {
-        status("page-status", "Phone and WhatsApp are required. Nothing was saved.", "bad");
-        return;
-      }
-      const services = {
-        intro: $("intro").value.trim(),
-        mascotBody: $("mascot-body").value.trim(),
-        studioBody: $("studio-body").value.trim(),
-        studioKicker: $("studio-kicker").value.trim(),
-        mascotTags: $("mascot-tags").value.split(",").map(function (item) { return item.trim(); }).filter(Boolean),
-        studioTags: $("studio-tags").value.split(",").map(function (item) { return item.trim(); }).filter(Boolean)
-      };
-      const social = collectProfilesFromForm(state.profiles || PROFILES);
-      const saved = await client.from("site_content").upsert({ id: "managed", data: { contact: contact, services: services, social: social } });
-      if (saved.error) {
-        status("page-status", saved.error.message, "bad");
-        return;
-      }
-      status("page-status", "Saved. Reload the public website to see the text and contact details.", "ok");
-      await refresh(client);
     });
   }
-
-  function collectProfilesFromForm(current) {
-    return Array.prototype.slice.call($("profile-forms").children).map(function (card, index) {
-      const base = current[index] || PROFILES[index];
-      return {
-        id: base.id,
-        name: card.querySelector('[name="name"]').value.trim() || base.name,
-        username: card.querySelector('[name="username"]').value.trim(),
-        url: card.querySelector('[name="url"]').value.trim() || base.url,
-        description: card.querySelector('[name="description"]').value.trim(),
-        profileImage: base.profileImage,
-        previews: (base.previews || []).slice(0, 3)
-      };
-    });
-  }
-
-  function bindProfiles(client) {
+  function bindProfiles() {
     $("profile-save").addEventListener("click", async function () {
       const button = $("profile-save");
       button.disabled = true;
       status("profile-status", "Saving profile cards…", "");
       try {
         const cards = Array.prototype.slice.call($("profile-forms").children);
-        const next = collectProfilesFromForm(state.profiles || PROFILES);
+        const next = collectProfiles(state.profiles || PROFILES);
         for (let index = 0; index < cards.length; index += 1) {
           const profileFile = cards[index].querySelector('[name="profileFile"]').files[0];
           if (profileFile) {
-            const stored = await storeFile(client, profileFile, "social", next[index].name + " profile", function () {});
-            next[index].profileImage = stored.storage_path;
+            const stored = await uploadFile(profileFile, { title: next[index].name + " profile", category: "social" }, function () {});
+            next[index].profileImage = stored.url;
           }
           const previewFiles = Array.prototype.slice.call(cards[index].querySelector('[name="previewFiles"]').files || []).slice(0, 3);
           if (previewFiles.length) {
             const paths = [];
             for (let fileIndex = 0; fileIndex < previewFiles.length; fileIndex += 1) {
-              const stored = await storeFile(client, previewFiles[fileIndex], "social", next[index].name + " preview " + (fileIndex + 1), function () {});
-              paths.push(stored.storage_path);
+              const stored = await uploadFile(previewFiles[fileIndex], { title: next[index].name + " preview " + (fileIndex + 1), category: "social" }, function () {});
+              paths.push(stored.url);
             }
             next[index].previews = paths;
           }
-          try {
-            const check = new URL(next[index].url);
-            if (check.protocol !== "https:") throw new Error("bad");
-          } catch (error) {
-            throw new Error("Each profile link must start with https://. Nothing was published.");
-          }
         }
         const page = state.page || DEFAULT_PAGE;
-        const saved = await client.from("site_content").upsert({
-          id: "managed",
-          data: { contact: page.contact, services: page.services, social: next }
+        await api("/api/site", {
+          method: "PUT",
+          body: { contact: page.contact, services: page.services, social: next }
         });
-        if (saved.error) throw saved.error;
         status("profile-status", "Profile cards saved. Reload the public website to see them.", "ok");
-        await refresh(client);
+        await refresh();
       } catch (error) {
         status("profile-status", error.message || "The profile cards were not saved.", "bad");
       } finally {
@@ -642,7 +546,6 @@
       }
     });
   }
-
   function bindTabs() {
     document.querySelectorAll(".tab").forEach(function (tab) {
       tab.addEventListener("click", function () {
@@ -657,8 +560,7 @@
       });
     });
   }
-
-  async function boot(existing) {
+  async function boot() {
     fillSelect($("upload-category"), false);
     fillSelect($("filter"), true);
     const all = document.createElement("option");
@@ -667,43 +569,45 @@
     $("filter").prepend(all);
     $("filter").value = "all";
     $("filter").addEventListener("change", renderRows);
-    if (!configured() || !window.supabase || !window.supabase.createClient) {
-      $("setup").hidden = false;
-      $("login-panel").hidden = true;
-      $("app").hidden = true;
+    let session = null;
+    try {
+      session = await api("/api/session");
+    } catch (error) {
+      showSetup();
       return;
     }
-    const client = existing || window.supabase.createClient(window.GWAN_CONFIG.supabaseUrl, window.GWAN_CONFIG.supabaseAnonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-    });
-    $("setup").hidden = true;
+    if (!session.configured) {
+      showSetup();
+      return;
+    }
+    bindTabs();
+    bindUpload();
+    bindPage();
+    bindProfiles();
     $("login-form").addEventListener("submit", async function (event) {
       event.preventDefault();
       status("login-status", "Checking the owner account…", "");
-      const result = await client.auth.signInWithPassword({
-        email: $("login-email").value.trim(),
-        password: $("login-password").value
-      });
-      if (result.error || !result.data.session) {
-        status("login-status", result.error ? result.error.message : "Email or password was not accepted.", "bad");
-        return;
+      try {
+        const result = await api("/api/login", {
+          method: "POST",
+          body: { email: $("login-email").value.trim(), password: $("login-password").value }
+        });
+        $("login-password").value = "";
+        showApp(result.email);
+        await refresh();
+      } catch (error) {
+        status("login-status", error.message, "bad");
       }
-      $("login-password").value = "";
-      await enter(client, result.data.session);
     });
     $("logout").addEventListener("click", async function () {
-      await client.auth.signOut();
+      try { await api("/api/logout", { method: "POST", body: {} }); } catch (error) { /* still leave the desk */ }
       showLogin();
       status("login-status", "Signed out.", "ok");
     });
-    bindTabs();
-    bindUpload(client);
-    bindPage(client);
-    bindProfiles(client);
-    const session = await client.auth.getSession();
-    if (session.data.session) await enter(client, session.data.session);
-    else showLogin();
+    if (session.email) {
+      showApp(session.email);
+      try { await refresh(); } catch (error) { status("media-status", error.message, "bad"); }
+    } else showLogin();
   }
-
   document.addEventListener("DOMContentLoaded", function () { boot(); });
 })();
