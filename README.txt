@@ -33,7 +33,7 @@ Follow deploy/COOLIFY.txt. Do not switch other applications, and do not use Supa
 The original photographs and films in images/ and videos/ are still served.
 
 HOW TO ADD MORE PHOTOS LATER
-Use /admin.html after PostgreSQL is connected: upload the photo, then press Publish.
+Use /admin after PostgreSQL is connected: upload the photo, then press Publish.
 You can still add a built-in photograph by copying it into images/ and adding a photo
 button in index.html, which is how the original gallery is stored.
 
@@ -72,7 +72,7 @@ proportions. They are not cropped or stretched. The hero banner is still a full-
 background. Videos use the player controls and stay inside the screen on phones.
 
 OWNER DASHBOARD
-Open /admin.html and sign in. There is no public registration and only one owner.
+Open /admin and sign in. There is no public registration and only one owner.
 Until PostgreSQL is connected, the dashboard explains what is missing and does not
 pretend that an upload succeeded. The public pages keep the photographs and films
 already in images/ and videos/.

@@ -489,7 +489,12 @@ app.use("/images", express.static(path.join(root, "images"), { index: false, max
 app.use("/videos", express.static(path.join(root, "videos"), { index: false, maxAge: "7d" }));
 app.get("/", (req, res) => res.sendFile(path.join(root, "index.html")));
 app.get("/index.html", (req, res) => res.sendFile(path.join(root, "index.html")));
-app.get("/admin.html", (req, res) => res.sendFile(path.join(root, "admin.html")));
+app.get(["/admin", "/admin/", "/admin.html"], (req, res) => {
+  const pathOnly = req.originalUrl.split("?")[0];
+  if (pathOnly.endsWith("/")) return res.redirect(308, "/admin");
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(root, "admin.html"));
+});
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);

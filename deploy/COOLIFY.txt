@@ -42,7 +42,7 @@ What changed in the repository
 - Redeploy this application from the main branch.
 - The server creates the tables itself from postgres/schema.sql.
 - The first boot creates the single owner from ADMIN_EMAIL and ADMIN_PASSWORD and stores a scrypt hash.
-- Open https://your-domain/admin.html and sign in.
+- Open https://your-domain/admin and sign in. /admin.html opens the same page.
 - Then delete ADMIN_PASSWORD in Coolify and redeploy. Sign-in keeps working because the hash is already in PostgreSQL.
 - Set ADMIN_RESET_PASSWORD=true only when you intend to replace that password, then set it back to false.
 
