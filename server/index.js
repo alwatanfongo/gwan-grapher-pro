@@ -21,6 +21,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(root, "data", "uploads"));
 const MAX_BYTES = 50 * 1024 * 1024;
 const CATEGORIES = new Set(["wedding", "birthday", "films", "mascot", "studio", "social"]);
+const SUBCATEGORIES = new Set(["moments", "portrait", "ceremony"]);
 const TYPES = {
   jpg: { kind: "photo", mime: "image/jpeg" },
   png: { kind: "photo", mime: "image/png" },
@@ -133,12 +134,23 @@ function present(row) {
     storagePath: row.storage_path,
     url: mediaUrl(row.storage_path),
     published: row.published,
-    sortOrder: row.sort_order
+    sortOrder: row.sort_order,
+    subcategory: row.subcategory || null
   };
 }
 
 function cleanText(value, max) {
   return String(value || "").trim().slice(0, max);
+}
+
+function subcategoryFor(category, value, required) {
+  if (category !== "wedding") return null;
+  const sub = cleanText(value, 20);
+  if (!SUBCATEGORIES.has(sub)) {
+    if (!required && !sub) return null;
+    throw Object.assign(new Error("Choose Wedding Moments, Bridal Portrait or Wedding Ceremony. Nothing was saved."), { status: 400 });
+  }
+  return sub;
 }
 
 function safeAsset(value) {
@@ -308,7 +320,7 @@ app.get("/api/content", async (req, res, next) => {
   try {
     if (!configured()) return res.json({ configured: false, media: [], services: null, contact: null, social: null });
     const media = await query(
-      `select id, kind, category, title, description, storage_path, sort_order
+      `select id, kind, category, subcategory, title, description, storage_path, sort_order
        from media where published = true and category <> 'social'
        order by sort_order asc, created_at desc`
     );
@@ -320,6 +332,7 @@ app.get("/api/content", async (req, res, next) => {
         id: row.id,
         kind: row.kind,
         category: row.category,
+        subcategory: row.subcategory || null,
         title: row.title,
         description: row.description,
         url: mediaUrl(row.storage_path)
@@ -366,6 +379,14 @@ app.post("/api/media", requireReady, requireOwner, requireCsrf, async (req, res,
       tmp = "";
       return sendError(res, 400, "Choose a category. Nothing was uploaded.");
     }
+    let subcategory = null;
+    try {
+      subcategory = subcategoryFor(category, parsed.fields.subcategory, true);
+    } catch (error) {
+      await fs.promises.unlink(tmp).catch(() => {});
+      tmp = "";
+      return sendError(res, error.status || 400, error.message);
+    }
     const header = Buffer.alloc(16);
     const handle = await fs.promises.open(tmp, "r");
     await handle.read(header, 0, 16, 0);
@@ -386,9 +407,9 @@ app.post("/api/media", requireReady, requireOwner, requireCsrf, async (req, res,
     let inserted;
     try {
       inserted = await query(
-        `insert into media (kind, category, title, description, storage_path, published)
-         values ($1, $2, $3, $4, $5, $6) returning *`,
-        [TYPES[ext].kind, category, title, description, storagePath, category === "social"]
+        `insert into media (kind, category, subcategory, title, description, storage_path, published)
+         values ($1, $2, $3, $4, $5, $6, $7) returning *`,
+        [TYPES[ext].kind, category, subcategory, title, description, storagePath, category === "social"]
       );
     } catch (error) {
       await fs.promises.unlink(dest).catch(() => {});
@@ -412,15 +433,24 @@ app.patch("/api/media/:id", requireReady, requireOwner, requireCsrf, async (req,
     const category = body.category == null ? current.rows[0].category : cleanText(body.category, 20);
     const sortOrder = body.sortOrder == null ? current.rows[0].sort_order : Number(body.sortOrder);
     const published = body.published == null ? current.rows[0].published : body.published === true;
+    let subcategory = current.rows[0].subcategory || null;
+    if (category !== "wedding") subcategory = null;
+    else if (body.subcategory !== undefined) {
+      try {
+        subcategory = subcategoryFor(category, body.subcategory, true);
+      } catch (error) {
+        return sendError(res, error.status || 400, error.message);
+      }
+    }
     if (!title) return sendError(res, 400, "A title is required. Nothing was changed.");
     if (!CATEGORIES.has(category)) return sendError(res, 400, "Choose a category. Nothing was changed.");
     if (!Number.isInteger(sortOrder) || sortOrder < -10000 || sortOrder > 10000) {
       return sendError(res, 400, "The order must be a whole number. Nothing was changed.");
     }
     const updated = await query(
-      `update media set title = $1, description = $2, category = $3, sort_order = $4, published = $5, updated_at = now()
-       where id = $6 returning *`,
-      [title, description, category, sortOrder, published, req.params.id]
+      `update media set title = $1, description = $2, category = $3, subcategory = $4, sort_order = $5, published = $6, updated_at = now()
+       where id = $7 returning *`,
+      [title, description, category, subcategory, sortOrder, published, req.params.id]
     );
     res.json({ media: present(updated.rows[0]) });
   } catch (error) {

@@ -96,6 +96,12 @@ pre{padding:12px;overflow:auto;white-space:pre-wrap}
         <label>Title<input id="upload-title" name="title" required maxlength="140"></label>
         <label>Description<textarea id="upload-description" name="description" rows="3" maxlength="800"></textarea></label>
         <label>Category<select id="upload-category" name="category"></select></label>
+        <label id="subcategory-label">Wedding subcategory<select id="upload-subcategory" name="subcategory" required>
+          <option value="">Choose one</option>
+          <option value="moments">Wedding Moments</option>
+          <option value="portrait">Bridal Portrait</option>
+          <option value="ceremony">Wedding Ceremony</option>
+        </select></label>
         <div class="progress" id="progress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-bar"></span></div>
         <button class="btn" id="upload-button" type="submit">Upload draft</button>
         <p class="status" id="upload-status" role="status"></p>

@@ -32,9 +32,11 @@ create table if not exists media (
   storage_path text not null unique check (storage_path ~ '^[a-z]+/[0-9a-f-]{36}\.[a-z0-9]+$'),
   published boolean not null default false,
   sort_order integer not null default 0,
+  subcategory text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint media_description_length check (char_length(description) <= 800)
+  constraint media_description_length check (char_length(description) <= 800),
+  constraint media_subcategory_check check (subcategory is null or subcategory in ('moments', 'portrait', 'ceremony'))
 );
 
 create table if not exists site_content (

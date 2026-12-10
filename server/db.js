@@ -67,6 +67,16 @@ export async function connectDatabase() {
     await pool.query("select 1");
     const schema = fs.readFileSync(schemaPath, "utf8");
     await pool.query(schema);
+    await pool.query("alter table media add column if not exists subcategory text");
+    await pool.query(`
+      do $$
+      begin
+        if not exists (select 1 from pg_constraint where conname = 'media_subcategory_check') then
+          alter table media add constraint media_subcategory_check
+            check (subcategory is null or subcategory in ('moments', 'portrait', 'ceremony'));
+        end if;
+      end $$;
+    `);
     state.pool = pool;
     await ensureOwner();
     state.ready = true;

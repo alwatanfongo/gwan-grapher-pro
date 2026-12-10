@@ -8,6 +8,11 @@
     ["social", "Profile image"]
   ];
   const PUBLIC_CATEGORIES = CATEGORIES.filter(function (item) { return item[0] !== "social"; });
+  const SUBCATEGORIES = [
+    ["moments", "Wedding Moments"],
+    ["portrait", "Bridal Portrait"],
+    ["ceremony", "Wedding Ceremony"]
+  ];
   const MAX_BYTES = 50 * 1024 * 1024;
   const MIME = {
     "image/jpeg": true,
@@ -70,6 +75,15 @@
     node.textContent = text || "";
     node.className = "status " + (kind || "");
   }
+  function subcategoryLabel(value) {
+    const found = SUBCATEGORIES.filter(function (item) { return item[0] === value; })[0];
+    return found ? found[1] : "";
+  }
+  function syncSubcategory(categoryValue) {
+    const wedding = categoryValue === "wedding";
+    $("subcategory-label").hidden = !wedding;
+    $("upload-subcategory").required = wedding;
+  }
   function categoryLabel(value) {
     const found = CATEGORIES.filter(function (item) { return item[0] === value; })[0];
     return found ? found[1] : value;
@@ -130,6 +144,7 @@
       body.append("title", fields.title);
       body.append("description", fields.description || "");
       body.append("category", fields.category);
+      if (fields.category === "wedding") body.append("subcategory", fields.subcategory || "");
       xhr.send(body);
     });
   }
@@ -173,7 +188,7 @@
       heading.textContent = row.title;
       const meta = document.createElement("p");
       meta.className = "meta";
-      meta.textContent = categoryLabel(row.category) + " · " + (row.published ? "Published" : "Unpublished") + " · " + (row.kind === "video" ? "Video" : "Photo");
+      meta.textContent = categoryLabel(row.category) + (row.category === "wedding" && subcategoryLabel(row.subcategory) ? " · " + subcategoryLabel(row.subcategory) : "") + " · " + (row.published ? "Published" : "Unpublished") + " · " + (row.kind === "video" ? "Video" : "Photo");
       const copy = document.createElement("p");
       copy.textContent = row.description || "No description yet.";
       body.appendChild(heading);
@@ -181,13 +196,23 @@
       body.appendChild(copy);
       const form = document.createElement("form");
       form.className = "edit-form";
-      form.innerHTML = '<label>Title<input name="title" required maxlength="140"></label><label>Description<textarea name="description" maxlength="800" rows="3"></textarea></label><label>Category<select name="category"></select></label><label>Order<input name="sort_order" type="number" step="1"></label>';
+      form.innerHTML = '<label>Title<input name="title" required maxlength="140"></label><label>Description<textarea name="description" maxlength="800" rows="3"></textarea></label><label>Category<select name="category"></select></label><label class="sub-field">Wedding subcategory<select name="subcategory"><option value="">Choose one</option><option value="moments">Wedding Moments</option><option value="portrait">Bridal Portrait</option><option value="ceremony">Wedding Ceremony</option></select></label><label>Order<input name="sort_order" type="number" step="1"></label>';
       form.querySelector('[name="title"]').value = row.title;
       form.querySelector('[name="description"]').value = row.description || "";
       form.querySelector('[name="sort_order"]').value = String(row.sortOrder || 0);
       const select = form.querySelector('[name="category"]');
       fillSelect(select, true);
       select.value = row.category;
+      const subField = form.querySelector(".sub-field");
+      const subSelect = form.querySelector('[name="subcategory"]');
+      subSelect.value = row.subcategory || "";
+      function showSub() {
+        const wedding = select.value === "wedding";
+        subField.hidden = !wedding;
+        subSelect.required = wedding;
+      }
+      showSub();
+      select.addEventListener("change", showSub);
       const actions = document.createElement("div");
       actions.className = "row-actions";
       const save = document.createElement("button");
@@ -331,8 +356,14 @@
   }
   async function saveDetails(form, id) {
     const title = form.querySelector('[name="title"]').value.trim();
+    const category = form.querySelector('[name="category"]').value;
+    const subcategory = form.querySelector('[name="subcategory"]').value;
     if (!title) {
       status("media-status", "A title is required. Nothing was changed.", "bad");
+      return;
+    }
+    if (category === "wedding" && !subcategory) {
+      status("media-status", "Choose Wedding Moments, Bridal Portrait or Wedding Ceremony. Nothing was changed.", "bad");
       return;
     }
     try {
@@ -341,7 +372,8 @@
         body: {
           title: title,
           description: form.querySelector('[name="description"]').value.trim(),
-          category: form.querySelector('[name="category"]').value,
+          category: category,
+          subcategory: category === "wedding" ? subcategory : null,
           sortOrder: Number(form.querySelector('[name="sort_order"]').value || 0)
         }
       });
@@ -463,8 +495,14 @@
         return;
       }
       const title = $("upload-title").value.trim();
+      const category = $("upload-category").value;
+      const subcategory = $("upload-subcategory").value;
       if (!title) {
         status("upload-status", "Add a title before uploading.", "bad");
+        return;
+      }
+      if (category === "wedding" && !subcategory) {
+        status("upload-status", "Choose Wedding Moments, Bridal Portrait or Wedding Ceremony. Nothing was uploaded.", "bad");
         return;
       }
       const button = $("upload-button");
@@ -476,7 +514,8 @@
         await uploadFile(file, {
           title: title,
           description: $("upload-description").value.trim(),
-          category: $("upload-category").value
+          category: category,
+          subcategory: subcategory
         }, function (percent) {
           $("progress-bar").style.width = percent + "%";
           $("progress").setAttribute("aria-valuenow", String(percent));
@@ -484,6 +523,7 @@
         status("upload-status", "Uploaded as an unpublished draft. Publish it when you want it on the website.", "ok");
         $("upload-form").reset();
         fillSelect($("upload-category"), false);
+        syncSubcategory($("upload-category").value);
         preview.replaceChildren();
         await refresh();
       } catch (error) {
@@ -562,6 +602,10 @@
   }
   async function boot() {
     fillSelect($("upload-category"), false);
+    syncSubcategory($("upload-category").value);
+    $("upload-category").addEventListener("change", function () {
+      syncSubcategory($("upload-category").value);
+    });
     fillSelect($("filter"), true);
     const all = document.createElement("option");
     all.value = "all";

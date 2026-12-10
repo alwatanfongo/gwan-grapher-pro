@@ -1,10 +1,47 @@
 (function () {
   const CATEGORY_GRIDS = {
-    wedding: "weddings-grid",
     birthday: "events-grid",
     mascot: "mascot-extra",
     studio: "studio-extra"
   };
+  const WEDDING_GRIDS = {
+    moments: "moments-grid",
+    portrait: "portraits-grid",
+    ceremony: "ceremony-grid"
+  };
+
+  function showWedding(name) {
+    const sub = WEDDING_GRIDS[name] ? name : "moments";
+    document.querySelectorAll(".subcat").forEach(function (tab) {
+      const on = tab.dataset.sub === sub;
+      tab.classList.toggle("on", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".subpanel").forEach(function (panel) {
+      panel.hidden = panel.dataset.sub !== sub;
+    });
+  }
+
+  function weddingFromHash(hash) {
+    if (hash === "#portraits") return "portrait";
+    if (hash === "#ceremony") return "ceremony";
+    if (hash === "#weddings") return "moments";
+    return "";
+  }
+
+  document.querySelectorAll(".subcat").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      showWedding(tab.dataset.sub);
+      const hash = tab.dataset.sub === "portrait" ? "#portraits" : tab.dataset.sub === "ceremony" ? "#ceremony" : "#weddings";
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    const sub = weddingFromHash(location.hash);
+    if (sub) showWedding(sub);
+  });
+  const opening = weddingFromHash(location.hash);
+  if (opening) showWedding(opening);
 
   document.getElementById("year").textContent = String(new Date().getFullYear());
 
@@ -22,7 +59,11 @@
     setMenu(!nav.classList.contains("open"));
   });
   nav.querySelectorAll("a").forEach(function (link) {
-    link.addEventListener("click", function () { setMenu(false); });
+    link.addEventListener("click", function () {
+      setMenu(false);
+      const sub = weddingFromHash(link.getAttribute("href"));
+      if (sub) showWedding(sub);
+    });
   });
 
   const links = Array.prototype.slice.call(nav.querySelectorAll("a"));
@@ -344,7 +385,9 @@
         }
         return;
       }
-      const grid = document.getElementById(CATEGORY_GRIDS[row.category] || (row.category === "films" ? "weddings-grid" : ""));
+      let gridId = CATEGORY_GRIDS[row.category] || (row.category === "films" ? "" : "");
+      if (row.category === "wedding") gridId = WEDDING_GRIDS[row.subcategory] || WEDDING_GRIDS.moments;
+      const grid = document.getElementById(gridId || "");
       if (!grid) return;
       grid.classList.add("has-items");
       grid.appendChild(photoButton(row));

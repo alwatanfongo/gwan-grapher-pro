@@ -118,9 +118,22 @@ footer a{color:#dfc59a}
 .photo{border:0;padding:0;background:#e7e1d8;cursor:pointer;width:100%;display:block}
 .photo img{width:100%;height:auto;object-fit:contain;background:#e7e1d8;display:block}
 .extra-grid:not(.has-items){display:none}
-.studio{background:#10172c;color:#fff}
-.studio .section-head p,.studio .mascot-copy p{color:#d5d9e5}
-.studio .mascot-copy h2{color:#f2d18c}
+.studio{background:#10172c;color:#f7f4ef}
+.studio .section-head h2,.studio .mascot-copy h2{color:#fff}
+.studio .eyebrow{color:#f6e7c5}
+.studio .section-head p,.studio .mascot-copy p{color:#f7f4ef}
+.studio .service-tags span{background:#fff;color:#171717;border:1px solid #fff}
+.studio .btn{background:#f6e7c5;color:#171717}
+.studio .btn:hover{background:#fff}
+.subcats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:920px;margin:0 auto 22px}
+.subcat{min-height:44px;padding:12px 16px;border:1px solid #171717;background:#fff;color:#171717;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.subcat.on{background:#171717;color:#fff}
+.subpanel[hidden]{display:none !important}
+.subpanel h3{text-align:center;font:clamp(26px,4vw,34px) Georgia,serif;font-weight:400;margin:6px 0}
+.subpanel .subcopy{text-align:center;color:#171717;margin:0 0 22px;line-height:1.6}
+.subpanel{border-top:3px solid #b99a68;padding-top:18px}
+.subpanel[data-sub="portrait"]{border-top-color:#171717}
+.subpanel[data-sub="ceremony"]{border-top-color:#1d3557}
 .band{margin-top:50px;background:#171717;color:#fff;text-align:center;padding:75px 8%}
 .band h2{font:42px Georgia,serif;font-weight:400;margin:12px}
 .band p{color:#ccc;line-height:1.8}
@@ -221,13 +234,39 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
 </section>
 
 <section class="gallery-section" id="weddings">
- <div class="section-head"><div class="eyebrow">The collection</div><h2>Wedding Moments</h2><p>REAL EMOTION · TIMELESS MEMORIES</p></div>
- <div class="grid" id="weddings-grid">
-  <button class="photo" type="button" data-full="images/wedding-moment-01.webp"><img src="images/wedding-moment-01.webp" width="1365" height="2048" alt="Bride and groom sharing a romantic wedding moment"></button>
-  <button class="photo" type="button" data-full="images/wedding-moment-02.webp"><img src="images/wedding-moment-02.webp" width="1365" height="2048" alt="Bride embracing the groom" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/wedding-moment-03.webp"><img src="images/wedding-moment-03.webp" width="1365" height="2048" alt="Wedding couple portrait at night" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/wedding-moment-04.webp"><img src="images/wedding-moment-04.webp" width="1365" height="2048" alt="Bride and groom together" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/wedding-moment-05.webp"><img src="images/wedding-moment-05.webp" width="1365" height="2048" alt="Bride and groom holding hands" loading="lazy" decoding="async"></button>
+ <div class="section-head"><div class="eyebrow">The collection</div><h2>Wedding Gallery</h2><p>WEDDING MOMENTS · BRIDAL PORTRAIT · WEDDING CEREMONY</p></div>
+ <div class="subcats" role="tablist" aria-label="Wedding gallery">
+  <button class="subcat on" id="tab-moments" type="button" role="tab" aria-selected="true" aria-controls="panel-moments" data-sub="moments">Wedding Moments</button>
+  <button class="subcat" id="tab-portrait" type="button" role="tab" aria-selected="false" aria-controls="portraits" data-sub="portrait">Bridal Portrait</button>
+  <button class="subcat" id="tab-ceremony" type="button" role="tab" aria-selected="false" aria-controls="ceremony" data-sub="ceremony">Wedding Ceremony</button>
+ </div>
+ <div class="subpanel" id="panel-moments" data-sub="moments" role="tabpanel" aria-labelledby="tab-moments">
+  <h3>Wedding Moments</h3>
+  <p class="subcopy">Real emotion and timeless memories.</p>
+  <div class="grid" id="moments-grid">
+   <button class="photo" type="button" data-full="images/wedding-moment-01.webp"><img src="images/wedding-moment-01.webp" width="1365" height="2048" alt="Bride and groom sharing a romantic wedding moment"></button>
+   <button class="photo" type="button" data-full="images/wedding-moment-02.webp"><img src="images/wedding-moment-02.webp" width="1365" height="2048" alt="Bride embracing the groom" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/wedding-moment-03.webp"><img src="images/wedding-moment-03.webp" width="1365" height="2048" alt="Wedding couple portrait at night" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/wedding-moment-04.webp"><img src="images/wedding-moment-04.webp" width="1365" height="2048" alt="Bride and groom together" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/wedding-moment-05.webp"><img src="images/wedding-moment-05.webp" width="1365" height="2048" alt="Bride and groom holding hands" loading="lazy" decoding="async"></button>
+  </div>
+ </div>
+ <div class="subpanel" id="portraits" data-sub="portrait" role="tabpanel" aria-labelledby="tab-portrait" hidden>
+  <h3>Bridal Portrait</h3>
+  <p class="subcopy">Beauty in every detail.</p>
+  <div class="grid" id="portraits-grid">
+   <button class="photo" type="button" data-full="images/bride-portrait-01.webp"><img src="images/bride-portrait-01.webp" width="1365" height="2048" alt="Elegant bridal portrait" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/bride-portrait-02.webp"><img src="images/bride-portrait-02.webp" width="1365" height="2048" alt="Bride in a wedding gown" loading="lazy" decoding="async"></button>
+  </div>
+ </div>
+ <div class="subpanel" id="ceremony" data-sub="ceremony" role="tabpanel" aria-labelledby="tab-ceremony" hidden>
+  <h3>Wedding Ceremony</h3>
+  <p class="subcopy">The promise and the beginning.</p>
+  <div class="grid" id="ceremony-grid">
+   <button class="photo" type="button" data-full="images/ceremony-01.jpg"><img src="images/ceremony-01.jpg" width="2048" height="1365" alt="Wedding ceremony signing" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/couple-portrait-01.webp"><img src="images/couple-portrait-01.webp" width="1365" height="2048" alt="Newlyweds embracing" loading="lazy" decoding="async"></button>
+   <button class="photo" type="button" data-full="images/couple-portrait-02.webp"><img src="images/couple-portrait-02.webp" width="1365" height="2048" alt="Bride and groom wedding portrait" loading="lazy" decoding="async"></button>
+  </div>
  </div>
 </section>
 
@@ -235,23 +274,6 @@ footer{background:#111;color:#aaa;text-align:center;padding:25px 18px;font-size:
  <div class="section-head"><div class="eyebrow">Celebrations</div><h2>Birthday & Events</h2><p>PARTIES · FAMILY · SPECIAL OCCASIONS</p></div>
  <div class="grid" id="events-grid"></div>
  <p class="empty-note" id="events-empty">Event photographs published from the studio desk will appear here.</p>
-</section>
-
-<section class="gallery-section" id="portraits">
- <div class="section-head"><div class="eyebrow">The bride</div><h2>Bridal Portraits</h2><p>BEAUTY IN EVERY DETAIL</p></div>
- <div class="grid">
-  <button class="photo" type="button" data-full="images/bride-portrait-01.webp"><img src="images/bride-portrait-01.webp" width="1365" height="2048" alt="Elegant bridal portrait" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/bride-portrait-02.webp"><img src="images/bride-portrait-02.webp" width="1365" height="2048" alt="Bride in a wedding gown" loading="lazy" decoding="async"></button>
- </div>
-</section>
-
-<section class="gallery-section" id="ceremony">
- <div class="section-head"><div class="eyebrow">The celebration</div><h2>Wedding Ceremony</h2><p>THE PROMISE · THE BEGINNING</p></div>
- <div class="grid">
-  <button class="photo" type="button" data-full="images/ceremony-01.jpg"><img src="images/ceremony-01.jpg" width="2048" height="1365" alt="Wedding ceremony signing" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/couple-portrait-01.webp"><img src="images/couple-portrait-01.webp" width="1365" height="2048" alt="Newlyweds embracing" loading="lazy" decoding="async"></button>
-  <button class="photo" type="button" data-full="images/couple-portrait-02.webp"><img src="images/couple-portrait-02.webp" width="1365" height="2048" alt="Bride and groom wedding portrait" loading="lazy" decoding="async"></button>
- </div>
 </section>
 
 <section class="mascot-section" id="mascots">
